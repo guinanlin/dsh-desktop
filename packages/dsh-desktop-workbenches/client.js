@@ -1251,14 +1251,19 @@ Start by asking for the first piece of information still missing.`,
         this.ready = false
         this.error = ''
         this.publish()
+        // Plugin inventory and session refresh can sit behind a large host task.
+        // The market page only needs saved state and the cached catalog.
+        const native = this.refreshNative()
+        const sessions = this.ctx.sessions.refresh()
         try {
           const [data, catalog] = await Promise.all([
             this.read(),
-            this.readCatalog().catch(error => ({ error })),
-            this.refreshNative()
+            this.readCatalog().catch(error => ({ error }))
           ])
-          await this.ctx.sessions.refresh()
-          if (this.disposed || ticket !== this.navigation) return
+          if (this.disposed || ticket !== this.navigation) {
+            await Promise.all([native, sessions])
+            return
+          }
           this.state = data.state
           this.revision = data.revision
           if (catalog?.error && catalogRevision === this.catalogRevision) this.catalogError = catalog.error instanceof Error ? catalog.error.message : String(catalog.error)
@@ -1271,9 +1276,12 @@ Start by asking for the first piece of information still missing.`,
           }
           this.rebuildProviders()
           this.blocked = false
-          this.ready = true
           // Online discovery must not block local workbenches or cached cards.
           this.run(this.refreshCatalog())
+          this.publish()
+          await Promise.all([native, sessions])
+          if (this.disposed || ticket !== this.navigation) return
+          this.ready = true
           this.lastSession = this.currentSession()
           if (!this.state.active) this.rememberNativeSession(this.lastSession)
           this.publish()

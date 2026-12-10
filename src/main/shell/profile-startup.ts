@@ -1,5 +1,7 @@
+import { join } from 'node:path'
 import { prepareProfileWithLease } from '../profile/profile-maintenance'
 import { prepareGenerationsForLaunch } from '../profile/generation-launch'
+import { seedOwndshProfileInsert } from '../profile/owndsh-profile-insert'
 
 export interface DesktopProfileStartupOptions {
   dshHome: string
@@ -10,5 +12,8 @@ export interface DesktopProfileStartupOptions {
 /** Shared cold-start/retry/restart preparation, called with Host stopped. */
 export async function prepareDesktopProfileForHost(options: DesktopProfileStartupOptions): Promise<void> {
   if (options.safeMode) return
-  await prepareProfileWithLease(options.dshHome, 'desktop', () => prepareGenerationsForLaunch(options.dshHome, options.note, 'desktop'))
+  await prepareProfileWithLease(options.dshHome, 'desktop', async () => {
+    await prepareGenerationsForLaunch(options.dshHome, options.note, 'desktop')
+    await seedOwndshProfileInsert(join(options.dshHome, 'profiles', 'desktop'))
+  })
 }

@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Scalar, stringify } from 'yaml'
 import { parseDeclaredHostPlugins } from '../../shared/host-plugin-name'
+import { OWNDSH_PROFILE_PLUGIN_NAME } from '../profile/owndsh-profile-insert'
 
 /** Product metadata is authoritative; never discover a product through a parent checkout. */
 
@@ -23,7 +24,10 @@ function jsExpr(expression: string): Scalar<string> {
 }
 
 function declaredHostPluginRows(metadata: unknown): DesktopInsertRow[] {
-  return (parseDeclaredHostPlugins(metadata) ?? []).map(name => ({ id: name, name }))
+  return (parseDeclaredHostPlugins(metadata) ?? [])
+    // OwnDsh must be inserted by the profile patch so settings can save its server origin.
+    .filter(name => name !== OWNDSH_PROFILE_PLUGIN_NAME)
+    .map(name => ({ id: name, name }))
 }
 
 /**
@@ -58,6 +62,11 @@ function desktopNormalRows(): DesktopInsertRow[] {
     {
       id: 'dsh-desktop-market-installer',
       name: 'dsh-desktop-market-installer'
+    },
+    // OwnDsh waits on the host pluginMarket service. The Discover UI stays off.
+    {
+      id: 'plugin-market',
+      name: '@deepseek-ai/dsh-plugin-market'
     },
     {
       id: 'dsh-desktop-office',

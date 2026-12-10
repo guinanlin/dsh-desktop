@@ -76,6 +76,7 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:permission',
   'include:plugin-inventory',
   'include:plugin-manager',
+  'include:plugin-market',
   'include:plugin-package-inventory-deepseek',
   'include:plugin-recommendations',
   'include:preset-cordis',
@@ -425,7 +426,7 @@ function expectEnabledBoundaries(ids: readonly string[] | undefined, mode: 'desk
   expect(ids.filter(id => id === 'include:skill-office')).toHaveLength(1)
   expect(ids.filter(id => id === 'include:workspace-dependencies')).toHaveLength(mode === 'desktop' ? 1 : 0)
   expect(ids.filter(id => id.includes('cua') || id.includes('chat-import'))).toEqual([])
-  for (const id of ['include:dsh-desktop-office', 'include:dsh-ppt-composer', 'include:dsh-desktop-workbenches', 'include:dsh-desktop-market-installer']) {
+  for (const id of ['include:dsh-desktop-office', 'include:dsh-ppt-composer', 'include:dsh-desktop-workbenches', 'include:dsh-desktop-market-installer', 'include:plugin-market']) {
     expect(ids.includes(id)).toBe(mode === 'desktop')
   }
   expect(ids).toContain('include:dsh-desktop-client-ui')

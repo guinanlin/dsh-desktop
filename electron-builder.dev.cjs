@@ -11,7 +11,8 @@ module.exports = {
   extraMetadata: {
     name: 'dsh-desktop-dev',
     productName: 'DSH Desktop Dev',
-    dshDesktopChannel: 'development'
+    dshDesktopChannel: 'development',
+    dshDesktopHostPlugins: packageJson.dshDesktopHostPlugins
   },
   artifactName: 'dsh-desktop-dev-${os}-${arch}.${ext}',
   linux: {

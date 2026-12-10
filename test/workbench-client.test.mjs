@@ -642,6 +642,26 @@ describe('desktop workbench client navigation', () => {
     service.dispose()
   })
 
+  it('publishes the cached market before native inventory returns', async () => {
+    const base = await fixture()
+    base.service.dispose()
+    let releaseNative
+    const native = new Promise(resolve => { releaseNative = resolve })
+    const request = vi.fn((url, options) => url.startsWith('/api/desktop-workbenches/market-installs') ? native : base.request(url, options))
+    const service = new Workbenches(base.ctx, request)
+    const load = service.load()
+    await vi.waitFor(() => {
+      expect(service.catalogLoaded).toBe(true)
+      expect(service.getSnapshot().catalog.map(entry => entry.id)).toEqual(['writer', 'research'])
+    })
+    expect(service.native.status).toBe('idle')
+    releaseNative(Response.json({ installs: {}, packages: {}, lifecycle: { bundles: [], plugins: [] } }))
+    await load
+    expect(service.ready).toBe(true)
+    expect(service.native.status).toBe('ready')
+    service.dispose()
+  })
+
   it('keeps installed workbenches ready without a cache and avoids a false empty market during first discovery', async () => {
     const base = await fixture(boundState())
     base.service.dispose()

@@ -304,6 +304,7 @@ describe('LAN mobile page', () => {
     expect(desktop).toContain('Phone connected')
     expect(desktop).toContain('You can close this window now.')
     expect(desktop).toContain('onclick="window.close()">Done</button>')
+    expect(desktop).toContain('class="close-window" onclick="window.close()">Close</button>')
     expect(desktop).toContain("document.body.classList.toggle('phone-connected'")
     expect(desktop).toContain('function syncModeControls(connected)')
     expect(desktop).toContain(
@@ -551,6 +552,7 @@ describe('LAN mobile page', () => {
     expect(desktop).toContain('断开连接')
     expect(desktop).toContain('现在可以关闭此窗口。')
     expect(desktop).toContain('onclick="window.close()">完成</button>')
+    expect(desktop).toContain('class="close-window" onclick="window.close()">关闭</button>')
     expect(desktop).toContain('已复制')
     expect(desktop).not.toContain('链接已复制')
     expect(desktop).toContain('扫码打不开？换一条线路')

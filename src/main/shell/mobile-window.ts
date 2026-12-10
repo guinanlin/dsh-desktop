@@ -67,7 +67,8 @@ async function openMobilePairing(options: MobilePairingOptions): Promise<Browser
     minHeight: 540,
     title: pairingTitle(options.locale),
     ...(options.iconPath === undefined ? {} : { icon: options.iconPath }),
-    ...(parent === undefined ? {} : { parent }),
+    // A parented macOS window stays above the main window and draws its title
+    // bar inside that window, so the pairing page looks like it replaced the app.
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#141416' : '#ffffff',
     webPreferences: {
       contextIsolation: true,

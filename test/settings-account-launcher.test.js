@@ -46,6 +46,8 @@ describe('Desktop account UI composition', () => {
       })
       expect(entries.find((entry) => entry.id === 'dsh-desktop-market-installer')?.name)
         .toBe('dsh-desktop-market-installer')
+      expect(entries.find((entry) => entry.id === 'plugin-market')?.name)
+        .toBe('@deepseek-ai/dsh-plugin-market')
       expect(entries.find((entry) => entry.id === 'dsh-desktop-office')).toMatchObject({
         name: 'dsh-desktop-office',
         config: {
@@ -63,6 +65,7 @@ describe('Desktop account UI composition', () => {
       expect(safeEntries.find((entry) => entry.id === 'ui-account-notifications')?.disabled).toBe(true)
       expect(safeEntries.find((entry) => entry.id === 'dsh-desktop-workbenches')).toBeUndefined()
       expect(safeEntries.find((entry) => entry.id === 'dsh-desktop-market-installer')).toBeUndefined()
+      expect(safeEntries.find((entry) => entry.id === 'plugin-market')).toBeUndefined()
       expect(safeEntries.find((entry) => entry.id === 'dsh-desktop-office')).toBeUndefined()
       expect(safeEntries.find((entry) => entry.id === 'dsh-ppt-composer')).toBeUndefined()
       for (const name of ['@deepseek-ai/dsh-client-ui-settings-general', '@deepseek-ai/dsh-client-ui-settings-models']) {

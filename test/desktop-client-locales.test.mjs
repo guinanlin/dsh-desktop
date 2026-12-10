@@ -180,6 +180,106 @@ it('keeps rejected and returned external diagnostics verbatim after switching la
   } finally { await view.dispose() }
 })
 
+it('lists OwnDsh remote models in the model settings footer and keeps local setup available', async () => {
+  const source = await readFile(resolve('packages/dsh-desktop-client-ui/client.js'), 'utf8')
+  let definition
+  const dictionaries = new Map()
+  let registration
+  const bootstrap = {
+    data: {
+      models: [
+        { alias: 'local-only', name: '不应来自这份响应以外', apiProtocol: 'openai-completions', isDefault: false },
+        { alias: 'enterprise/default', name: 'DeepSeek V3（企业默认）', apiProtocol: 'anthropic-messages', isDefault: true },
+        { alias: 'qwen-enterprise', name: 'Qwen', apiProtocol: 'openai-completions', isDefault: false }
+      ]
+    }
+  }
+  const fetch = vi.fn(async () => ({ ok: true, json: async () => bootstrap }))
+  vm.runInNewContext(source, {
+    document,
+    fetch,
+    setInterval,
+    clearInterval,
+    window: { __ModuleLoader__: { load: value => { definition = value } } },
+    Error
+  })
+  const plugin = definition.factory(id => {
+    if (id === 'react') return React
+    if (id === '@deepseek-ai/dsh-client-ui-primitives/client') return {}
+    throw new Error(id)
+  })
+  plugin.apply({
+    effect: setup => setup(),
+    locale: {
+      register: (ns, messages) => { dictionaries.set(ns, messages); return () => {} },
+      bind: ns => key => dictionaries.get(ns)?.zh?.[key] ?? key
+    },
+    slots: {
+      inject: (_name, callback) => callback(),
+      register: (config, component) => {
+        if (config.id === 'owndsh-remote-models') registration = { config, component }
+        return () => {}
+      }
+    }
+  })
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  await act(async () => { root.render(React.createElement(registration.component, registration.config.inject())) })
+  expect(fetch).toHaveBeenCalledWith('/enterprise/api/v1/local/bootstrap', expect.objectContaining({ cache: 'no-store' }))
+  expect(container.querySelector('h3').textContent).toBe('OwnDsh 远端模型')
+  expect(container.querySelector('p').textContent).toContain('自行配置的本地模型')
+  const names = [...container.querySelectorAll('[data-model-name]')].map(node => node.textContent)
+  expect(names[0]).toBe('DeepSeek V3（企业默认）')
+  expect(names).toEqual(expect.arrayContaining(['Qwen', '不应来自这份响应以外']))
+  expect(container.querySelector('[data-model-default]').textContent).toBe('默认')
+  expect(container.querySelector('[data-model-alias]').textContent).toBe('enterprise/default')
+  await act(async () => { root.unmount() })
+  container.remove()
+})
+
+it('explains that local models stay available when OwnDsh has no remote catalog', async () => {
+  const source = await readFile(resolve('packages/dsh-desktop-client-ui/client.js'), 'utf8')
+  let definition
+  const dictionaries = new Map()
+  let registration
+  vm.runInNewContext(source, {
+    document,
+    fetch: vi.fn(async () => ({ ok: true, json: async () => ({ data: null }) })),
+    setInterval,
+    clearInterval,
+    window: { __ModuleLoader__: { load: value => { definition = value } } },
+    Error
+  })
+  const plugin = definition.factory(id => {
+    if (id === 'react') return React
+    if (id === '@deepseek-ai/dsh-client-ui-primitives/client') return {}
+    throw new Error(id)
+  })
+  plugin.apply({
+    effect: setup => setup(),
+    locale: {
+      register: (ns, messages) => { dictionaries.set(ns, messages); return () => {} },
+      bind: ns => key => dictionaries.get(ns)?.zh?.[key] ?? key
+    },
+    slots: {
+      inject: (_name, callback) => callback(),
+      register: (config, component) => {
+        if (config.id === 'owndsh-remote-models') registration = { config, component }
+        return () => {}
+      }
+    }
+  })
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  await act(async () => { root.render(React.createElement(registration.component, registration.config.inject())) })
+  expect(container.querySelector('[role=status]').textContent).toContain('本地模型仍可单独配置')
+  expect(container.querySelector('[data-model-name]')).toBeNull()
+  await act(async () => { root.unmount() })
+  container.remove()
+})
+
 it('ignores pending status and operation outcomes after unmount and unsubscribes', async () => {
   let rejectStatus
   let resolveOperation

@@ -325,6 +325,7 @@ export function renderDesktopPairingPage(options: {
     connected: zh ? '手机已连接' : 'Phone connected',
     closeHint: zh ? '连接会在后台保持，现在可以关闭此窗口。' : 'The connection stays active in the background. You can close this window now.',
     done: zh ? '完成' : 'Done',
+    close: zh ? '关闭' : 'Close',
     disconnect: zh ? '断开连接' : 'Disconnect',
     copy: zh ? '复制' : 'Copy',
     copied: zh ? '已复制' : 'Copied',
@@ -386,7 +387,9 @@ export function renderDesktopPairingPage(options: {
   .pin-foot,.pin-reset{margin-top:auto;padding-top:12px}
   .retry{margin-top:10px}.action-error{margin:10px auto 0;color:var(--brand);font-size:12px}
   .tunnel-err{display:none;color:#e34d59;font-size:12px;margin:5px 7px 0}.tunnel-err.show{display:block}
-  </style></head><body class="${options.connected ? 'phone-connected manage-connected' : ''}"><div class="wrap"><div class="brand"><img class="light-logo" src="/brand-logo/light" alt=""><img class="dark-logo" src="/brand-logo/dark" alt=""><span>${escapeHtml(productName)}</span></div><h1>${options.connected ? text.manageHeading : text.heading}</h1>
+  .close-window{position:fixed;top:12px;right:12px;z-index:3;min-height:28px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+  .close-window:hover{border-color:var(--muted)}
+  </style></head><body class="${options.connected ? 'phone-connected manage-connected' : ''}"><button type="button" class="close-window" onclick="window.close()">${text.close}</button><div class="wrap"><div class="brand"><img class="light-logo" src="/brand-logo/light" alt=""><img class="dark-logo" src="/brand-logo/dark" alt=""><span>${escapeHtml(productName)}</span></div><h1>${options.connected ? text.manageHeading : text.heading}</h1>
   <div class="mode-panel">
     <div class="mode-switch" role="group">
       <button id="btnLan" type="button" class="mode-btn${!internetSelected ? ' active' : ''}" aria-pressed="${!internetSelected}" onclick="switchMode(false)"${options.connected ? ' disabled' : ''}>${text.modeLan}</button>

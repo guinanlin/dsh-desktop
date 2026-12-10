@@ -233,6 +233,131 @@ window.__ModuleLoader__.load({
     }
 
     const ENTERPRISE_NS = 'dsh-desktop-enterprise-entry'
+    const REMOTE_MODELS_NS = 'dsh-desktop-remote-models'
+    const remoteModelMessages = {
+      zh: {
+        title: 'OwnDsh 远端模型',
+        description: '由已登录的 OwnDsh Server 提供，可与上方自行配置的本地模型一起使用。',
+        loading: '正在读取远端模型…',
+        signedOut: '登录 OwnDsh 后，远端模型会显示在这里。本地模型仍可单独配置。',
+        empty: '当前 Server 没有分配远端模型。本地模型仍可单独配置。',
+        unavailable: '暂时无法读取 OwnDsh 远端模型。本地模型不受影响。',
+        defaultModel: '默认'
+      },
+      en: {
+        title: 'OwnDsh remote models',
+        description: 'Provided by the signed-in OwnDsh Server, and available together with the local models configured above.',
+        loading: 'Loading remote models…',
+        signedOut: 'Remote models appear here after you sign in to OwnDsh. Local models can still be configured separately.',
+        empty: 'This server has not assigned any remote models. Local models can still be configured separately.',
+        unavailable: 'OwnDsh remote models could not be read. Local models are unaffected.',
+        defaultModel: 'Default'
+      },
+      ja: {
+        title: 'OwnDsh リモートモデル',
+        description: 'サインイン中の OwnDsh Server が提供します。上で設定したローカルモデルと併用できます。',
+        loading: 'リモートモデルを読み込んでいます…',
+        signedOut: 'OwnDsh にサインインすると、リモートモデルがここに表示されます。ローカルモデルは個別に設定できます。',
+        empty: 'この Server にはリモートモデルが割り当てられていません。ローカルモデルは個別に設定できます。',
+        unavailable: 'OwnDsh のリモートモデルを読み取れません。ローカルモデルには影響しません。',
+        defaultModel: 'デフォルト'
+      },
+      es: {
+        title: 'Modelos remotos de OwnDsh',
+        description: 'Los proporciona el servidor OwnDsh con sesión iniciada y se usan junto con los modelos locales configurados arriba.',
+        loading: 'Cargando modelos remotos…',
+        signedOut: 'Los modelos remotos aparecen aquí después de iniciar sesión en OwnDsh. Los modelos locales se pueden configurar aparte.',
+        empty: 'Este servidor no ha asignado modelos remotos. Los modelos locales se pueden configurar aparte.',
+        unavailable: 'No se pudieron leer los modelos remotos de OwnDsh. Los modelos locales no se ven afectados.',
+        defaultModel: 'Predeterminado'
+      },
+      fr: {
+        title: 'Modèles distants OwnDsh',
+        description: 'Fournis par le serveur OwnDsh connecté, et utilisables avec les modèles locaux configurés ci-dessus.',
+        loading: 'Chargement des modèles distants…',
+        signedOut: 'Les modèles distants apparaissent ici après la connexion à OwnDsh. Les modèles locaux restent configurables séparément.',
+        empty: 'Ce serveur n’a attribué aucun modèle distant. Les modèles locaux restent configurables séparément.',
+        unavailable: 'Impossible de lire les modèles distants OwnDsh. Les modèles locaux ne sont pas affectés.',
+        defaultModel: 'Par défaut'
+      },
+      de: {
+        title: 'OwnDsh-Remotemodelle',
+        description: 'Bereitgestellt vom angemeldeten OwnDsh-Server und zusammen mit den oben konfigurierten lokalen Modellen nutzbar.',
+        loading: 'Remotemodelle werden gelesen…',
+        signedOut: 'Remotemodelle erscheinen hier nach der Anmeldung bei OwnDsh. Lokale Modelle bleiben separat konfigurierbar.',
+        empty: 'Dieser Server hat keine Remotemodelle zugewiesen. Lokale Modelle bleiben separat konfigurierbar.',
+        unavailable: 'OwnDsh-Remotemodelle konnten nicht gelesen werden. Lokale Modelle bleiben unberührt.',
+        defaultModel: 'Standard'
+      },
+      ru: {
+        title: 'Удалённые модели OwnDsh',
+        description: 'Их предоставляет сервер OwnDsh после входа. Их можно использовать вместе с локальными моделями выше.',
+        loading: 'Чтение удалённых моделей…',
+        signedOut: 'Удалённые модели появятся здесь после входа в OwnDsh. Локальные модели можно настроить отдельно.',
+        empty: 'Этот сервер не назначил удалённые модели. Локальные модели можно настроить отдельно.',
+        unavailable: 'Не удалось прочитать удалённые модели OwnDsh. Локальные модели не затронуты.',
+        defaultModel: 'По умолчанию'
+      },
+      pt: {
+        title: 'Modelos remotos do OwnDsh',
+        description: 'Fornecidos pelo servidor OwnDsh com sessão iniciada e usados junto com os modelos locais configurados acima.',
+        loading: 'Lendo modelos remotos…',
+        signedOut: 'Os modelos remotos aparecem aqui depois do login no OwnDsh. Os modelos locais continuam configuráveis à parte.',
+        empty: 'Este servidor não atribuiu modelos remotos. Os modelos locais continuam configuráveis à parte.',
+        unavailable: 'Não foi possível ler os modelos remotos do OwnDsh. Os modelos locais não são afetados.',
+        defaultModel: 'Padrão'
+      }
+    }
+    function remoteModelsOf(payload) {
+      const data = payload && typeof payload === 'object' ? payload.data : undefined
+      if (!data || typeof data !== 'object' || !Array.isArray(data.models)) return undefined
+      return data.models.flatMap(model => {
+        if (!model || typeof model !== 'object' || typeof model.alias !== 'string' || model.alias === '') return []
+        return [{
+          alias: model.alias,
+          name: typeof model.name === 'string' && model.name !== '' ? model.name : model.alias,
+          protocol: typeof model.apiProtocol === 'string' ? model.apiProtocol : '',
+          isDefault: model.isDefault === true
+        }]
+      }).sort((left, right) => Number(right.isDefault) - Number(left.isDefault) || left.name.localeCompare(right.name))
+    }
+    function OwnDshRemoteModels({ t }) {
+      const [view, setView] = React.useState({ kind: 'loading' })
+      React.useEffect(() => {
+        let alive = true
+        const load = async () => {
+          try {
+            const response = await fetch('/enterprise/api/v1/local/bootstrap', {
+              cache: 'no-store',
+              headers: { accept: 'application/json' }
+            })
+            const payload = await response.json()
+            if (!alive) return
+            const models = response.ok ? remoteModelsOf(payload) : undefined
+            setView(models === undefined ? { kind: 'signed-out' } : { kind: 'ready', models })
+          } catch {
+            if (alive) setView({ kind: 'unavailable' })
+          }
+        }
+        void load()
+        const timer = setInterval(() => { void load() }, 8000)
+        return () => { alive = false; clearInterval(timer) }
+      }, [])
+      const status = view.kind === 'loading' ? t('loading')
+        : view.kind === 'unavailable' ? t('unavailable')
+          : view.kind === 'signed-out' ? t('signedOut')
+            : view.models.length === 0 ? t('empty') : undefined
+      return React.createElement('section', { 'data-owndsh-remote-models': true, 'aria-busy': view.kind === 'loading' },
+        React.createElement('h3', null, t('title')),
+        React.createElement('p', null, t('description')),
+        status ? React.createElement('p', { role: 'status' }, status) : React.createElement('ul', null,
+          view.models.map(model => React.createElement('li', { key: model.alias },
+            React.createElement('span', { 'data-model-name': true }, model.name),
+            React.createElement('span', { 'data-model-alias': true }, model.alias),
+            model.protocol ? React.createElement('span', { 'data-model-protocol': true }, model.protocol) : null,
+            model.isDefault ? React.createElement('span', { 'data-model-default': true }, t('defaultModel')) : null))))
+    }
+
     function EnterpriseEntry({ t }) {
       return React.createElement('a', {
         href: 'https://dshdesktop.com/zh/enterprise/', target: '_blank', rel: 'noopener noreferrer',
@@ -430,6 +555,12 @@ window.__ModuleLoader__.load({
         name: 'settings.sidebar.footer', id: 'desktop-enterprise-entry', locale: ENTERPRISE_NS,
         inject: () => ({ t: enterpriseText })
       }, EnterpriseEntry))
+      ctx.effect(() => ctx.locale.register(REMOTE_MODELS_NS, remoteModelMessages))
+      const remoteModelText = ctx.locale.bind(REMOTE_MODELS_NS)
+      ctx.slots.inject('settings.models.footer', () => ctx.slots.register({
+        name: 'settings.models.footer', id: 'owndsh-remote-models', locale: REMOTE_MODELS_NS,
+        inject: () => ({ t: remoteModelText })
+      }, OwnDshRemoteModels))
 
       ctx.effect(() => {
         const id = 'dsh-desktop-preset-toolbar-style'
@@ -457,6 +588,28 @@ window.__ModuleLoader__.load({
           }
           [data-dsh-enterprise-entry]:hover { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-interactive-bg-hover); }
           [data-dsh-enterprise-entry]:focus-visible { outline:2px solid var(--dsw-alias-state-business-primary); outline-offset:1px; }
+          [data-owndsh-remote-models] {
+            margin-top:28px; padding-top:20px;
+            border-top:1px solid var(--dsw-alias-border-l2);
+          }
+          [data-owndsh-remote-models] h3 { margin:0 0 6px; font-size:16px; line-height:24px; font-weight:600; }
+          [data-owndsh-remote-models] p { margin:0; color:var(--dsw-alias-label-secondary); font-size:13px; line-height:20px; }
+          [data-owndsh-remote-models] [role=status] { margin-top:12px; }
+          [data-owndsh-remote-models] ul { display:grid; gap:8px; margin:14px 0 0; padding:0; list-style:none; }
+          [data-owndsh-remote-models] li {
+            display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;
+            min-height:44px; padding:10px 14px; border:1px solid var(--dsw-alias-border-l2);
+            border-radius:12px; background:var(--dsw-alias-bg-module-platform);
+          }
+          [data-owndsh-remote-models] [data-model-name] { font-weight:600; }
+          [data-owndsh-remote-models] [data-model-alias],
+          [data-owndsh-remote-models] [data-model-protocol] {
+            color:var(--dsw-alias-label-secondary); font-size:12px;
+          }
+          [data-owndsh-remote-models] [data-model-default] {
+            margin-left:auto; padding:2px 8px; border-radius:999px;
+            background:var(--dsw-alias-interactive-bg-hover); font-size:12px;
+          }
           :root { --dsh-page-title-top-spacing:56px; }
           /* Utilities own their button layout; leave other contributions unconstrained. */
           [data-dsh-desktop-utilities] {

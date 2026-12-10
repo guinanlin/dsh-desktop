@@ -1,7 +1,7 @@
 import { loadOverlayPatches } from '@deepseek-ai/dsh-app-boot'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { readFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 import {
@@ -95,6 +95,14 @@ describe('explicit Desktop product plugin selection', () => {
     } finally {
       await rm(home, { recursive: true, force: true })
     }
+  })
+
+  it('keeps OwnDsh out of the product overlay so the profile patch can own its config', async () => {
+    const metadata = JSON.parse(await readFile(resolve('package.json'), 'utf8')) as { dshDesktopHostPlugins?: string[] }
+    expect(metadata.dshDesktopHostPlugins).toEqual(['owndsh-plugin'])
+    const normal = parse(buildDesktopProductPatch(metadata)) as unknown[]
+    expect(insertRows(normal).map(row => row.name)).not.toContain('owndsh-plugin')
+    expect(insertRows(parse(DESKTOP_SAFE_PRODUCT_PATCH) as unknown[]).map(row => row.name)).not.toContain('owndsh-plugin')
   })
 
   it('writes the declared normal profile, keeps Safe Mode independent, and supports HMR disable', async () => {

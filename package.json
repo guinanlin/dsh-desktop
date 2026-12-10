@@ -289,6 +289,7 @@
     "dsh-desktop-workbenches": "file:packages/dsh-desktop-workbenches",
     "dsh-ppt": "file:packages/ppt-runtime/core",
     "dsh-ppt-composer": "file:packages/ppt-runtime/adapter",
+    "owndsh-plugin": "file:packages/owndsh-plugin",
     "electron-updater": "^6.8.9",
     "pnpm": "10.34.5",
     "qrcode": "^1.5.4",
@@ -321,7 +322,15 @@
     "@earendil-works/pi-ai": "1.3.0",
     "koffi": "3.1.5"
   },
+  "dshDesktopHostPlugins": [
+    "owndsh-plugin"
+  ],
   "build": {
+    "extraMetadata": {
+      "dshDesktopHostPlugins": [
+        "owndsh-plugin"
+      ]
+    },
     "appId": "io.dsh.desktop",
     "productName": "DSH Desktop",
     "asar": true,
