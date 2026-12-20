@@ -111,12 +111,19 @@ describe('DSH Desktop client slot occupants', () => {
     // Desktop toolbar styles have an owned lifetime; branding stays in currentColor.
     expect(appended).toHaveLength(1)
     expect(appended[0]?.textContent).toContain('[data-dsh-sidebar-brand-identity] { display:none !important; }')
+    expect(appended[0]?.textContent).toContain('[data-shell-overlay] { z-index:40 !important; }')
     expect(appended[0]?.textContent).toContain(':has(> :is(button, span) > [data-dsh-sidebar-brand-identity])')
     expect(appended[0]?.textContent).toContain("[data-dsh-preset-search]")
     expect(appended[0]?.textContent).toContain("[data-dsh-market-nav-icon] span[class*=\"navIcon\"]")
     expect(appended[0]?.textContent).toContain("[data-dsh-better-sidebar-settings-nav] span[class*=\"navIcon\"]")
     disposeStyle?.()
     expect(removeStyle).toHaveBeenCalledOnce()
+
+    const workbenches = await readFile(path.join(projectRoot, 'packages', 'dsh-desktop-workbenches', 'client.js'), 'utf8')
+    const overlayZ = Number(appended[0]?.textContent?.match(/\[data-shell-overlay\] \{ z-index:(\d+) !important; \}/)?.[1])
+    const switcherZ = Number(workbenches.match(/\.dshWbSidebarSwitcher\{[^}]*z-index:(\d+)/)?.[1])
+    expect(switcherZ).toBeGreaterThan(0)
+    expect(overlayZ).toBeGreaterThan(switcherZ)
 
     const sidebarName = registrations.find(
       ({ config }) => config.name === 'sidebar.brand.name'

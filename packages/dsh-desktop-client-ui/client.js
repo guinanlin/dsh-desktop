@@ -569,6 +569,9 @@ window.__ModuleLoader__.load({
         style.id = id
         style.textContent = `${templateControlsCss}
           [data-dsh-sidebar-brand-identity] { display:none !important; }
+          /* The workbench switcher is z-index 30 so its menu clears the sidebar.
+             Shell overlays, including the OwnDsh access gate, must cover that row. */
+          [data-shell-overlay] { z-index:40 !important; }
           /* The wordmark row keeps its height after the mark is hidden. Collapse
              that row so New Session moves up into the vacated space. The Windows
              caption toggle is position:fixed and does not need the row. */
