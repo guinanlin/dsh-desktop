@@ -37,6 +37,9 @@ describe('DSH Desktop sidebar branding', () => {
     expect(client).toContain('"data-dsh-sidebar-brand-identity":true')
     expect(source).toContain('data-dsh-sidebar-brand-identity=""')
     expect(desktopUi).toContain('[data-dsh-sidebar-brand-identity] { display:none !important; }')
+    // Hiding the mark alone leaves the logo row's reserved height as a blank band.
+    expect(desktopUi).toContain(':has(> :is(button, span) > [data-dsh-sidebar-brand-identity])')
+    expect(desktopUi).toContain('height:0 !important; min-height:0 !important;')
   })
 
   it('installs the source logo into the Harness static frontend', async () => {

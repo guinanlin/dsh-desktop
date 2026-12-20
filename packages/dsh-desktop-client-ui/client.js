@@ -569,6 +569,14 @@ window.__ModuleLoader__.load({
         style.id = id
         style.textContent = `${templateControlsCss}
           [data-dsh-sidebar-brand-identity] { display:none !important; }
+          /* The wordmark row keeps its height after the mark is hidden. Collapse
+             that row so New Session moves up into the vacated space. The Windows
+             caption toggle is position:fixed and does not need the row. */
+          :is(button, span):has(> [data-dsh-sidebar-brand-identity]) { display:none !important; }
+          :has(> :is(button, span) > [data-dsh-sidebar-brand-identity]) {
+            height:0 !important; min-height:0 !important;
+            padding-block:0 !important; margin-block:0 !important;
+          }
           /* Match the menu tint over an opaque base so scrolling rows cannot show through. */
           [data-menu-material="translucent"] > [id$="-models"] > [data-menu-group] > [data-menu-group-heading][data-stuck] {
             background: linear-gradient(var(--dsw-menu-surface-fill), var(--dsw-menu-surface-fill)),
