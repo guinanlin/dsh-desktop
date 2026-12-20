@@ -1,3 +1,5 @@
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { describe, expect, it, vi } from 'vitest'
 import {
   applyWindowsHide,
@@ -170,5 +172,27 @@ describe('enforceWindowsChildProcessHide', () => {
     } finally {
       Object.defineProperty(process, 'platform', { value: originalPlatform, configurable: true })
     }
+  })
+
+  it('keeps promisified execFile results as stdout and stderr', async () => {
+    if (process.platform !== 'win32') return
+    const bootstrap = new URL('../build/windows-hide-console-import.mjs', import.meta.url).href
+    const script = [
+      "import { execFile } from 'node:child_process'",
+      "import { promisify } from 'node:util'",
+      "const result = await promisify(execFile)(process.execPath, ['-e', 'process.stdout.write(\"ok\")'], { windowsHide: true, timeout: 15000 })",
+      "if (!result || typeof result !== 'object' || result.stdout !== 'ok') {",
+      "  console.error(JSON.stringify(result))",
+      "  process.exit(1)",
+      "}",
+      "process.stdout.write(result.stdout)"
+    ].join('\n')
+    const { stdout } = await promisify(execFile)(process.execPath, [
+      '--import', bootstrap,
+      '--input-type=module',
+      '-e',
+      script
+    ], { timeout: 20000, windowsHide: true })
+    expect(stdout).toBe('ok')
   })
 })
