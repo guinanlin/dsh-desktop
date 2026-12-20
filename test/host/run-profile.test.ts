@@ -10,7 +10,6 @@ import { ensureHostBundle, hostBundle } from './host-bundle-helper'
 
 // Enabled Loader ids from a real Host. Anonymous ids change every boot, so those rows use their module name.
 const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
-  '@deepseek-ai/dsh-client-ui-directory-picker-native',
   '@deepseek-ai/dsh-host-directory-picker-native',
   'include',
   'include:action-cards',
@@ -41,6 +40,7 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:deepseek-auth',
   'include:deepseek-llm-api-extensions',
   'include:deliverable-file-references',
+  'include:device-hub',
   'include:directory-picker',
   'include:dsh-desktop-client-ui',
   'include:dsh-desktop-market-installer',
@@ -79,6 +79,7 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:plugin-market',
   'include:plugin-package-inventory-deepseek',
   'include:plugin-recommendations',
+  'include:preset-chat',
   'include:preset-cordis',
   'include:preset-minimal',
   'include:preset-ptc',
@@ -96,6 +97,7 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:session',
   'include:session-checkpoint-policy',
   'include:session-controller',
+  'include:session-data-persisted',
   'include:session-log-deepseek',
   'include:session-log-download',
   'include:session-persistence-jsonl',
@@ -146,7 +148,11 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:ui-context-menu',
   'include:ui-conversation',
   'include:ui-cordis',
+  'include:ui-cua',
   'include:ui-deliverables',
+  'include:ui-device-info',
+  'include:ui-directory-picker-browse',
+  'include:ui-directory-picker-native',
   'include:ui-dockkit',
   'include:ui-file-actions',
   'include:ui-file-drag',
@@ -161,6 +167,7 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:ui-plan',
   'include:ui-plugin-manager',
   'include:ui-primitives',
+  'include:ui-react',
   'include:ui-reference',
   'include:ui-renderer',
   'include:ui-responsive',
@@ -203,6 +210,7 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
   'include:web-startup',
   'include:webserver',
   'include:working-directory',
+  'include:working-directory-context',
   'include:workspace',
   'include:workspace-changes',
   'include:workspace-controller',
@@ -211,7 +219,6 @@ const DESKTOP_ENABLED_PLUGINS: readonly string[] = [
 ]
 
 const SAFE_MODE_ENABLED_PLUGINS: readonly string[] = [
-  '@deepseek-ai/dsh-client-ui-directory-picker-native',
   '@deepseek-ai/dsh-host-directory-picker-native',
   'include',
   'include:action-cards',
@@ -242,6 +249,7 @@ const SAFE_MODE_ENABLED_PLUGINS: readonly string[] = [
   'include:deepseek-auth',
   'include:deepseek-llm-api-extensions',
   'include:deliverable-file-references',
+  'include:device-hub',
   'include:directory-picker',
   'include:dsh-desktop-client-ui',
   'include:entry-customization',
@@ -275,6 +283,7 @@ const SAFE_MODE_ENABLED_PLUGINS: readonly string[] = [
   'include:plugin-manager',
   'include:plugin-package-inventory-deepseek',
   'include:plugin-recommendations',
+  'include:preset-chat',
   'include:preset-cordis',
   'include:preset-minimal',
   'include:preset-ptc',
@@ -292,6 +301,7 @@ const SAFE_MODE_ENABLED_PLUGINS: readonly string[] = [
   'include:session',
   'include:session-checkpoint-policy',
   'include:session-controller',
+  'include:session-data-persisted',
   'include:session-log-deepseek',
   'include:session-log-download',
   'include:session-persistence-jsonl',
@@ -342,7 +352,11 @@ const SAFE_MODE_ENABLED_PLUGINS: readonly string[] = [
   'include:ui-context-menu',
   'include:ui-conversation',
   'include:ui-cordis',
+  'include:ui-cua',
   'include:ui-deliverables',
+  'include:ui-device-info',
+  'include:ui-directory-picker-browse',
+  'include:ui-directory-picker-native',
   'include:ui-dockkit',
   'include:ui-file-actions',
   'include:ui-file-drag',
@@ -357,6 +371,7 @@ const SAFE_MODE_ENABLED_PLUGINS: readonly string[] = [
   'include:ui-plan',
   'include:ui-plugin-manager',
   'include:ui-primitives',
+  'include:ui-react',
   'include:ui-reference',
   'include:ui-renderer',
   'include:ui-responsive',
@@ -398,6 +413,7 @@ const SAFE_MODE_ENABLED_PLUGINS: readonly string[] = [
   'include:web-startup',
   'include:webserver',
   'include:working-directory',
+  'include:working-directory-context',
   'include:workspace',
   'include:workspace-changes',
   'include:workspace-controller',
@@ -425,7 +441,8 @@ function expectEnabledBoundaries(ids: readonly string[] | undefined, mode: 'desk
   for (const id of DISABLED_PRODUCT_IDS) expect(ids, id).not.toContain(id)
   expect(ids.filter(id => id === 'include:skill-office')).toHaveLength(1)
   expect(ids.filter(id => id === 'include:workspace-dependencies')).toHaveLength(mode === 'desktop' ? 1 : 0)
-  expect(ids.filter(id => id.includes('cua') || id.includes('chat-import'))).toEqual([])
+  expect(ids).toContain('include:ui-cua')
+  expect(ids.filter(id => ['include:cua-macos', 'include:cua-windows', 'include:cua-runtime', 'include:cua-provider-registry'].includes(id) || id.includes('chat-import'))).toEqual([])
   for (const id of ['include:dsh-desktop-office', 'include:dsh-ppt-composer', 'include:dsh-desktop-workbenches', 'include:dsh-desktop-market-installer', 'include:plugin-market']) {
     expect(ids.includes(id)).toBe(mode === 'desktop')
   }

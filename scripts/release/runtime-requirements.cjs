@@ -104,10 +104,8 @@ function runtimeRequirements(projectDir, platform, arch) {
     files.push({ path: 'app.asar/node_modules/' + name + '/' + directory + 'current.json', sha256: createHash('sha256').update(currentBytes).digest('hex') })
     native(name, directory + current.bundle + '/DSH Computer Use.app/Contents/MacOS/dsh-cua-native', true)
   } else if (platform === 'win32') {
-    // Self-contained CUA needs its managed entry, runtime, license and build evidence beside the exe.
-    for (const file of ['dsh-cua-windows.exe', 'dsh-cua-windows.dll', 'dsh-cua-windows.deps.json',
-      'dsh-cua-windows.runtimeconfig.json', 'coreclr.dll', 'hostfxr.dll', 'hostpolicy.dll',
-      'LICENSE.deepseek.txt', 'desktop-cua-build.json']) {
+    // Harness 0.3 publishes the Windows helper with its protocol assembly and helper manifest.
+    for (const file of ['dsh-cua-windows.exe', 'dsh-cua-windows.exe.config', 'CuaProtocol.dll', 'cua-helper.json']) {
       native('@deepseek-ai/dsh-cua-windows', 'native/bin/win-' + arch + '/' + file)
     }
   }

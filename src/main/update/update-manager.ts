@@ -5,12 +5,14 @@ import { ApplicationRollback, type ApplicationRollbackStatus } from './applicati
 import { checkDesktopUpdate } from '../desktop-service'
 import { isPrereleaseVersion, isVersion } from '../desktop-service/service'
 import { app, BrowserWindow, ipcMain, net, powerMonitor } from 'electron'
+import { readFileSync } from 'node:fs'
 import { readPackageUpdateConfig } from './package-update-config'
 import { stableFeedUrl, type DesktopUpdateConfig } from './update-config'
 import electronUpdater from 'electron-updater'
 import type { AvailableRelease, UpdateStatus } from '../../shared/contracts'
 import {
   AUTO_INSTALL_ON_APP_QUIT,
+  officialUpdatesEnabled,
   shouldCheckAfterResume,
   supportsAutoUpdates,
   UPDATE_CHECK_INTERVAL_MS,
@@ -515,7 +517,13 @@ function checkAfterResume(): void {
 }
 
 function supportsUpdates(): boolean {
-  return supportsAutoUpdates(app.isPackaged, process.platform)
+  let officialUpdates = true
+  try {
+    officialUpdates = officialUpdatesEnabled(JSON.parse(readFileSync(join(app.getAppPath(), 'package.json'), 'utf8')))
+  } catch (error) {
+    console.error('[updater] unable to read official update metadata', error)
+  }
+  return supportsAutoUpdates(app.isPackaged, process.platform, officialUpdates)
 }
 
 function errorMessage(error: unknown): string {

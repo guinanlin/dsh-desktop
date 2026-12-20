@@ -32,6 +32,14 @@ describe('explicit Desktop product plugin selection', () => {
     }
   })
 
+  it('keeps Computer Use and chat import off in normal and Safe Mode composition', () => {
+    for (const source of [buildDesktopProductPatch({}), DESKTOP_SAFE_PRODUCT_PATCH]) {
+      const entries = parse(source) as unknown[]
+      expect(entries).toContainEqual({ id: 'ui-cua', config: { enabled: false } })
+      expect(entries).toContainEqual({ id: 'deepseek-chat-import', disabled: true })
+    }
+  })
+
   it.each([
     undefined,
     null,

@@ -1,6 +1,6 @@
 {
   "packageName": "@deepseek-ai/dsh-cua-windows",
-  "npmVersion": "0.2.3-alpha.3",
+  "npmVersion": "0.3.0-rc.4",
   "sourceCommit": "841f76d3c51966375ebed9b25512ebce4ac02079",
   "archiveUrl": "https://codeload.github.com/deepseek-ai/deepseek-harness/tar.gz/841f76d3c51966375ebed9b25512ebce4ac02079",
   "archiveSha256": "8dc687a37941c16cbdd4e67b759feb48b616d49448f62cf3bc483f076d244ca1",

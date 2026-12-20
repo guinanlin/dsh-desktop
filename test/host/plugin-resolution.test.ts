@@ -27,8 +27,8 @@ it('loads the installation bundles on the new host', async () => {
   expect(result.diagnostic.includes('@deepseek-ai/dsh-client-modules')).toBe(true)
 }, 120_000)
 
-it.skipIf(!['darwin', 'win32'].includes(process.platform))('starts the Host with the installation Computer Use bundle for this platform', async () => {
-  const result = await boot(await temporaryHome(), { bundles: ['@deepseek-ai/dsh-cua-bundle'] })
+it.skipIf(!['darwin', 'win32'].includes(process.platform))('starts the Host with Computer Use enabled for this platform', async () => {
+  const result = await boot(await temporaryHome(), { cuaEnabled: true })
   expect(result.ok, result.diagnostic).toBe(true)
   const provider = process.platform === 'darwin' ? 'include:cua-macos' : 'include:cua-windows'
   expect(result.enabledPlugins?.filter(name => ['include:cua-macos', 'include:cua-windows'].includes(name))).toEqual([provider])
@@ -149,7 +149,7 @@ async function installOrdinary(pluginDirectory: string, marker: string): Promise
   await writeFile(join(directory, 'index.js'), `export const marker = ${JSON.stringify(marker)}\n`)
 }
 
-async function boot(home: string, input: { marker?: string, plugin?: string, bundles?: string[] }): Promise<{ ok: boolean, diagnostic: string, enabledPlugins?: readonly string[] }> {
+async function boot(home: string, input: { marker?: string, plugin?: string, bundles?: string[], cuaEnabled?: boolean }): Promise<{ ok: boolean, diagnostic: string, enabledPlugins?: readonly string[] }> {
   await ensureHostBundle()
   const profile = join(home, 'profiles', 'desktop')
   await mkdir(profile, { recursive: true })
@@ -163,7 +163,8 @@ async function boot(home: string, input: { marker?: string, plugin?: string, bun
   await writeFile(join(profile, 'cordis.patch.yml'), '[]\n')
   const patch = join(home, 'resolution.patch.yml')
   const pluginRow = input.plugin === undefined ? '' : `- insert:\n    - id: ${input.plugin}\n      name: ${input.plugin}\n`
-  await writeFile(patch, `${DESKTOP_SAFE_PRODUCT_PATCH}${pluginRow}`)
+  const cuaRow = input.cuaEnabled === true ? '- id: ui-cua\n  config:\n    enabled: true\n' : ''
+  await writeFile(patch, `${DESKTOP_SAFE_PRODUCT_PATCH}${pluginRow}${cuaRow}`)
   const host = new DesktopHostProcess({
     node: electron,
     entry: hostBundle,

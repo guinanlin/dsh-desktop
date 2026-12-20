@@ -9,3 +9,4 @@ export interface NativeBuildReceipt {
 }
 
 export function verifyPayload(directory: string): Promise<NativeBuildReceipt>
+export function existingPayload(directory: string): Promise<NativeBuildReceipt | Record<string, unknown> | null>

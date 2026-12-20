@@ -70,6 +70,7 @@ function loadModelSelect() {
       }]
     },
     useMemo: fn => fn(),
+    useCallback: fn => fn,
     useEffect() {},
     useLayoutEffect() {},
     useId: () => 'model-select',

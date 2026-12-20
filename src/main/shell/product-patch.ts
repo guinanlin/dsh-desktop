@@ -44,6 +44,11 @@ const DESKTOP_PRODUCT_PATCH_BASE_ENTRIES: readonly DesktopPatchEntry[] = [
   { id: 'ui-settings-account', disabled: true },
   { id: 'ui-account-notifications', disabled: true },
   { id: 'ui-brand-official', disabled: true },
+  // 0.3 mounts Computer Use and chat import in the Web composition. Desktop
+  // keeps both off until the profile turns them on, matching the previous
+  // optional-bundle default.
+  { id: 'ui-cua', config: { enabled: false } },
+  { id: 'deepseek-chat-import', disabled: true },
   { id: 'deepseek-account', config: { desktopPlatform: null } }
 ]
 

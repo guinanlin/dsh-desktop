@@ -1,5 +1,5 @@
 import type { Context } from '@deepseek-ai/cordis'
-import type { AssembleContext, PreparedPrompt, SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
+import type { AssembleContext, SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import type { InputBeforeSubmitRequest } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import { expectTypeOf, it } from 'vitest'
 
@@ -10,7 +10,7 @@ function registerAdmission(ctx: Context) {
 
 it('publishes typed awaitable events and preserves the optional preparation argument', () => {
   expectTypeOf(registerAdmission).parameter(0).toEqualTypeOf<Context>()
-  expectTypeOf<SystemPrompt['prepare']>().returns.toEqualTypeOf<Promise<PreparedPrompt>>()
-  expectTypeOf<Parameters<SystemPrompt['assemble']>[1]>().toEqualTypeOf<PreparedPrompt | undefined>()
+  expectTypeOf<SystemPrompt['prepare']>().returns.toEqualTypeOf<Promise<Awaited<ReturnType<SystemPrompt['prepare']>>>>()
+  expectTypeOf<Parameters<SystemPrompt['assemble']>[1]>().toEqualTypeOf<Awaited<ReturnType<SystemPrompt['prepare']>> | undefined>()
   expectTypeOf<InputBeforeSubmitRequest['signal']>().toEqualTypeOf<AbortSignal>()
 })

@@ -18,7 +18,7 @@ async function sidebar({ collapsed = false, panels = [], unpinned = [], contribu
   }
   const primitives = { Tooltip: 'Tooltip', Menu: 'Menu', useModalLayer() {}, isDarwinDesktop: () => false }
   const dependencies = {
-    react: { useState: value => [value, () => {}], useRef: current => ({ current }), useEffect() {}, useLayoutEffect() {}, useMemo: value => value(), useId: () => 'sidebar-test' },
+    react: { useState: value => [value, () => {}], useRef: current => ({ current }), useEffect() {}, useLayoutEffect() {}, useMemo: value => value(), useCallback: fn => fn, useId: () => 'sidebar-test' },
     'react/jsx-runtime': { jsx, jsxs: jsx },
     '@deepseek-ai/dsh-client-store': { createSnapshotStore: store },
     '@deepseek-ai/dsh-client-ui-slots/client': { resolveSlotLabel: label => label },
@@ -53,6 +53,10 @@ async function sidebar({ collapsed = false, panels = [], unpinned = [], contribu
       calls.push({ name, owner, options })
       if (name === 'sidebar.primaryNavigation') return contribution ? contribution(owner) : options.fallback
       return { type: 'slot', props: { name, owner, options } }
+    },
+    renderFactorySlot(name, owner) {
+      calls.push({ name, owner })
+      return { type: 'slot', props: { name, owner } }
     }
   }
   return { render: () => Root(props), calls, startSession, selectPanel, toggleSidebar }

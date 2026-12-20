@@ -1,6 +1,8 @@
 import { Context } from '@deepseek-ai/cordis'
-import { SessionStore, SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
+import { SessionStore } from '@deepseek-ai/dsh-session-store'
 import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import { AgentRegistry } from '@deepseek-ai/dsh-agent'
 import { AgentLoop } from '@deepseek-ai/dsh-agent-loop'
 import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
@@ -13,7 +15,7 @@ import { SkillRegistry } from '@deepseek-ai/dsh-skill'
 export async function policyRuntime(cleanups) {
   const root = new Context()
   cleanups.push(() => root.fiber.dispose())
-  for (const plugin of [SessionStore, SessionProjectionRegistry, AgentRegistry, SystemPrompt, ToolRuntime, NativeToolRegistry, LlmRuntime, SkillRegistry, AgentLoop]) await root.plugin(plugin)
+  for (const plugin of [SessionStore, PersistedSessionDataService, SessionProjectionRegistry, AgentRegistry, SystemPrompt, ToolRuntime, NativeToolRegistry, LlmRuntime, SkillRegistry, AgentLoop]) await root.plugin(plugin)
   let sequence = 0
   const handles = new Map()
   async function agent(id = 'policy-' + ++sequence, parentAgent) {

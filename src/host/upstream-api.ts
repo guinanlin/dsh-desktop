@@ -13,7 +13,7 @@ import { readPluginInventory } from '@deepseek-ai/dsh-host-plugin-inventory'
 import { parseFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
 import { SessionId, type SessionId as SessionIdentity } from '@deepseek-ai/dsh-session/types'
 
-/** Keep the patched 0.2.3-alpha.3 resolved-profile extension at the upstream boundary. */
+/** Keep the patched 0.3.0-rc.4 resolved-profile extension at the upstream boundary. */
 export function runHostProfile(
   runtimeDir: string,
   options: Omit<Parameters<typeof runProfile>[0], 'resolvedProfile'>,
@@ -75,7 +75,7 @@ const UNSTABLE_ENTRY_ID = /^[0-9a-f]{8}$/u
 
 /** Enabled plugin ids after disabled expressions run. Anonymous Loader ids are replaced by their module name. */
 export async function enabledPluginIds(ctx: Context): Promise<string[]> {
-  const snapshot = await readPluginInventory(ctx)
+  const snapshot = await readPluginInventory(ctx, (specifier, parentURL) => ctx.get('pluginPackages')?.metaOf(specifier, parentURL))
   return snapshot.entries.flatMap(entry => {
     if (!entry.enabled) return []
     return [UNSTABLE_ENTRY_ID.test(entry.entryId) ? entry.moduleName : entry.entryId]
