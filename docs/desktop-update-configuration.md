@@ -21,4 +21,6 @@
 
 feed 保留更新状态、跳过版本、手动检查、下载同意和历史版本精确匹配流程。feed 没有 policy 的服务端分批投放；版本可用性以 electron-updater 的检查事件为准。发布者仍需提供正确的签名、平台元数据、资源路径及历史归档。
 
+`DSH_DESKTOP_LOCAL_PACKAGE=1` 的 Windows 打包会把安装包元数据写成上述 feed，根地址是 `https://dty2022-1251005267.cos.ap-nanjing.myqcloud.com/software/dshdesktop/`，稳定通道目录是其下的 `latest/`。这类本地包未签名，因此同时关闭更新包签名校验。未设置该环境变量的正式打包仍使用默认官方更新源，并保持 `verifyUpdateCodeSignature`。
+
 验证边界：本变更只增加源码和少量行为单测，不运行完整回归或安装更新验收。安装包内元数据保留、macOS/Windows 原生下载与签名、实际更新重启应由下游发布验证。
