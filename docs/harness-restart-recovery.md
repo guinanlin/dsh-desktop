@@ -27,6 +27,6 @@ Host 进程的 `exit` 表示旧 Host 已结束。`close` 还要等待标准输�
 
 ## Computer Use 可选平台依赖
 
-`dsh-app-boot@0.2.3-alpha.3` 的安装包入口补丁在组合 Profile 时解析插件。对安装 bundle 显式声明的可选 provider，如其 `disabled: !!js process.platform !== 'win32'` 平台条件在本机成立且包未安装，组合时略过该行。当前平台缺包和其它解析错误继续报告 bundle、缺失的包和解析位置。Harness 自身支持这一行为后，可移除该补丁中的平台筛选。
+Harness `0.3.0-rc.4` 把 Computer Use 放进 Web 组合的 `ui-cua` 设置，默认由桌面产品补丁保持 `enabled: false`。平台 provider 仍按 `disabled: !!js process.platform !== 'win32'` 选择。当前平台缺包和其它解析错误继续报告缺失的包和解析位置。
 
-如果 Host 报告准备 `@deepseek-ai/dsh-cua-bundle` 失败，Recovery 可停用该 Profile 的 Computer Use 并重启。Safe Mode 也可切换普通 Profile 中已配置的 Computer Use。修好当前平台依赖后可重新启用。回归入口为 `test/host/plugin-resolution.test.ts`、`test/shell/startup-recovery.test.ts` 和 `test/shell/safe-mode-manager.test.ts`。
+旧 Profile 若仍列出已退役的 `@deepseek-ai/dsh-cua-bundle`，启动迁移会把它转成 `ui-cua.enabled`。若 Host 仍报告准备该 bundle 失败，Recovery 可停用该 Profile 的 Computer Use 并重启。Safe Mode 也可切换普通 Profile 中已配置的 Computer Use。修好当前平台依赖后可重新启用。回归入口为 `test/host/plugin-resolution.test.ts`、`test/shell/startup-recovery.test.ts` 和 `test/shell/safe-mode-manager.test.ts`。

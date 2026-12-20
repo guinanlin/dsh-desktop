@@ -37,7 +37,7 @@ async function fixture({ installed = false, backendSupported = true, target = 'd
     profile: { dir, name: 'web', installAnchor: resolve('node_modules/@deepseek-ai/dsh/package.json') },
     ownerContext: { get: name => name === 'profileBundlePackageBackend' ? backend : name === 'hmr' ? {} : undefined, emit: vi.fn(), parallel: vi.fn(async () => {}) },
     abort: new AbortController(), installs: new Map(), installedFrom: new Map(), packageOperations: new Set(),
-    managementBundles: new Set(), ownerEntryId: 'include:manager',
+    managementBundles: new Set(), ownerEntryId: 'include:manager', metas: new Map(),
     bundleRows: vi.fn(() => []),
     readRestoredFiles: async () => initial,
     restoreFiles: vi.fn(async text => { await writeFile(manifestPath, text) }),

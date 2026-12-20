@@ -43,12 +43,40 @@ export async function verifyPayload(directory, spec = source) {
   return receipt
 }
 
+async function verifyPublishedHelper(directory, spec = source) {
+  const helper = JSON.parse(await readFile(join(directory, 'cua-helper.json'), 'utf8'))
+  if (helper.version !== spec.npmVersion || helper.architecture !== spec.architecture || helper.executable !== 'dsh-cua-windows.exe') {
+    throw new Error('CUA published helper identity mismatch')
+  }
+  if (!helper.files || typeof helper.files !== 'object' || Array.isArray(helper.files)) {
+    throw new Error('CUA published helper inventory missing')
+  }
+  for (const [name, hash] of Object.entries(helper.files)) {
+    safeRelative(name)
+    if (typeof hash !== 'string' || sha256(await readFile(join(directory, name))) !== hash) {
+      throw new Error('CUA published helper hash mismatch: ' + name)
+    }
+  }
+  if (sha256(await readFile(join(directory, helper.executable))) !== helper.sha256) {
+    throw new Error('CUA published executable hash mismatch')
+  }
+  return helper
+}
+
 export async function existingPayload(target, spec = source) {
   try { await lstat(target) } catch (error) {
     if (error.code === 'ENOENT') return null
     throw error
   }
-  return verifyPayload(target, spec)
+  // npm 0.3 ships the signed helper and cua-helper.json. A local rebuild still
+  // writes desktop-cua-build.json beside the self-contained publish output.
+  try {
+    await lstat(join(target, receiptName))
+    return verifyPayload(target, spec)
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  return verifyPublishedHelper(target, spec)
 }
 
 // Build/copy/verify in a sibling first; only the final rename makes it visible.

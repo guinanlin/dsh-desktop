@@ -5,7 +5,7 @@ import { evaluatePluginCompatibility } from '@deepseek-ai/dsh-app-boot'
 const core = JSON.parse(await readFile(new URL('../packages/ppt-runtime/core/package.json', import.meta.url), 'utf8'))
 const adapter = JSON.parse(await readFile(new URL('../packages/ppt-runtime/adapter/package.json', import.meta.url), 'utf8'))
 describe('PPT Web source compatibility against the installed Harness checker', () => {
-  it.each([core, adapter].flatMap(manifest => ['0.2.2-rc.1', '0.2.3-alpha.3'].map(runtimeVersion => ({ manifest, runtimeVersion }))))('accepts $manifest.name on $runtimeVersion without an exemption or engines override', ({ manifest, runtimeVersion }) => {
+  it.each([core, adapter].flatMap(manifest => ['0.2.2-rc.1', '0.2.3-alpha.3', '0.3.0-rc.4'].map(runtimeVersion => ({ manifest, runtimeVersion }))))('accepts $manifest.name on $runtimeVersion without an exemption or engines override', ({ manifest, runtimeVersion }) => {
     expect(manifest.engines ?? {}).not.toHaveProperty('dsh')
     expect(manifest.peerDependencies).not.toHaveProperty('@deepseek-ai/dsh-scope')
     expect(evaluatePluginCompatibility(manifest, {}, runtimeVersion)).toBeUndefined()

@@ -46,6 +46,7 @@ it('retries a real generation install through PluginManager with its exact pendi
   const installBackend = vi.fn(request => backend.install(request))
   const observedBackend = { ...backend, install: installBackend }
   const manager = Object.assign(Object.create(PluginManager.prototype), {
+    metas: new Map(),
     profile: { dir, name: profile, installAnchor: resolve('node_modules/@deepseek-ai/dsh/package.json') },
     ownerContext: { get: service => service === 'profileBundlePackageBackend' ? observedBackend : service === 'hmr' ? {} : undefined, emit: vi.fn(), parallel: vi.fn(async () => {}), logger: { warn: vi.fn() } },
     abort: new AbortController(), installs: new Map(), installedFrom: new Map(), packageOperations: new Set(),

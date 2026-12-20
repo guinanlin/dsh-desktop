@@ -60,8 +60,8 @@ describe('DSH PPT built-in plugin', () => {
     }
   })
 
-  it('ships Harness 0.2.3-alpha.3-compatible peer ranges in both generated packages', async () => {
-    const expected = '^0.1.5-rc.1 || ^0.1.6-alpha.2 || ^0.1.7-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.2 || ^0.2.2-rc.1 || ^0.2.2-rc.4 || 0.2.3-alpha.3'
+  it('ships Harness 0.3.0-rc.4-compatible peer ranges in both generated packages', async () => {
+    const expected = '^0.1.5-rc.1 || ^0.1.6-alpha.2 || ^0.1.7-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.2.2-alpha.2 || ^0.2.2-rc.1 || ^0.2.2-rc.4 || 0.2.3-alpha.3 || 0.3.0-rc.4'
     const core = JSON.parse((await artifact('core')).get('package/package.json')!.toString('utf8'))
     const adapter = JSON.parse((await artifact('adapter')).get('package/package.json')!.toString('utf8'))
     expect(core.peerDependencies['@deepseek-ai/cordis']).toBe('~4.0.4 || ^4.0.6-alpha.1 || ^4.1.0 || 4.2.0-alpha.2')
@@ -199,9 +199,12 @@ describe('DSH PPT built-in plugin', () => {
     expect(client).not.toContain('heroModeCluster')
     expect(patch).not.toContain('conversation.hero.modeActions')
     expect(patch).not.toContain('heroModeCluster')
-    expect(client.split('renderSlot("conversation.hero.options", {})')).toHaveLength(2)
-    expect(client).toContain('sessionId === void 0 ? null : (0, react_jsx_runtime.jsx)("div", {')
-    expect(client).toMatch(/input !== void 0 && sessionId !== void 0 \? renderSlot\("conversation\.composer\.dock", extensionZone \?\? \{\}\)\s*:\s*null/)
+    expect(client.split('renderSlot(`conversation.hero.options`,{})')).toHaveLength(2)
+    expect(client).toContain('sessionId===void 0?renderSlot("conversation.hero.dock", zone ?? {}):null')
+    // 0.3 keeps a blank hero on variant "hero" after the session id exists.
+    // The composer dock must still mount there, matching the 0.2.3 desktop patch.
+    expect(client).toContain('input !== void 0 && sessionId !== void 0 ? renderSlot("conversation.composer.dock", extensionZone ?? {}):null')
+    expect(client).not.toContain('variant===`composer`&&input!==void 0&&sessionId!==void 0?renderSlot(`conversation.composer.dock`,{}):null')
   })
 
   it('keeps the PPT slot kind and scope aligned with their published types', async () => {
@@ -229,14 +232,12 @@ describe('DSH PPT built-in plugin', () => {
       'lib',
       'client.js'
     ), 'utf8')
-    const promptRow = client.indexOf('className: InputBar_module_css_default.promptRow')
-    const accessory = client.indexOf('className: InputBar_module_css_default.accessory', promptRow)
-    const editor = client.indexOf('(0, react_jsx_runtime.jsx)(DraftEditor, {', promptRow)
+    const accessory = client.indexOf('className:InputBar_module_css_default.accessory')
+    const editor = client.indexOf('(0,react_jsx_runtime.jsx)(DraftEditor,{', accessory)
 
-    expect(promptRow).toBeGreaterThan(-1)
-    expect(accessory).toBeGreaterThan(promptRow)
+    expect(accessory).toBeGreaterThan(-1)
     expect(editor).toBeGreaterThan(accessory)
-    expect(client).toContain('children: accessory ?? (sessionId === void 0 ? null : renderSlot("conversation.input.accessory", extensionZone))')
+    expect(client).toContain('children:accessory??(sessionId===void 0?null:renderSlot("conversation.input.accessory", extensionZone ?? {}))')
   })
 
   it('declares both local source packages and mounts only the PPT composer', async () => {
@@ -285,13 +286,13 @@ describe('opening PPT template card', () => {
       leadingUserKey: null,
       leadingPendingId: null
     })
-    const flow = sourceSlice(chat, 'function ChatFlow(', 'const running = useSession')
+    const flow = sourceSlice(chat, 'function ChatFlow(', 'const running=useSession')
     expect(flow).toContain('const hasMore = useSession((snapshot) => snapshot.hasMore)')
     expect(flow).not.toContain('useChat((snapshot) => snapshot.hasMore)')
     expect(chat).toContain('renderSlot("conversation.chat.userMessageFooter", { leading: true })')
     expect(chat).toContain('footer: item.requestId === leadingPendingId ? messageFooter : null')
-    expect(chat).toContain('const showBubble = text !== "" || extraBlocks.length > 0 || footer != null')
-    expect(chat).toContain('index)), footer]')
+    expect(chat).toContain('footer:messageFooter')
+    expect(chat).toContain('renderFactorySlot(`conversation.chat.user.content`,{content:prepared,loadImage,facts,interactive}),footer,actions?.(prepared.text)')
     expect(chat).toMatch(/"conversation\.chat\.userMessageFooter": \{\s*kind: "list",\s*scope: "session"/)
   })
 

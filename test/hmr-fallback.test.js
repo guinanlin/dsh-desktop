@@ -114,6 +114,7 @@ describe('desktop HMR fallback', () => {
     // Keep the real configure/change/reload path; substitute only bundle storage
     // and discovery, which are independent of this HMR service contract.
     const manager = Object.create(PluginManager.prototype)
+    manager.metas = new Map()
     manager.profile = { dir: directory }
     manager.abort = new AbortController()
     manager.lockWaitMs = 1000

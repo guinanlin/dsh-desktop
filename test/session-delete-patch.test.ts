@@ -2,7 +2,8 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { SESSION_FORMAT_VERSION, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
+import { SESSION_FORMAT_VERSION, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
 import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 import '@deepseek-ai/dsh-session-persistence'
 import { describe, expect, it } from 'vitest'
@@ -79,7 +80,7 @@ describe('permanent session deletion dependency patches', () => {
       'utf8'
     )
     expect(ui).toMatch(/renderSlot\(["`]sidebar\.workspaces\.session\.menu\.item["`],\s*target\.value,\s*\{\s*hookContext\s*\}\)/)
-    expect(ui).toContain('groupBy === "flat"')
+    expect(ui).toContain('groupBy===`flat`')
   })
 
   it('states the destructive retention boundary in both locales', async () => {

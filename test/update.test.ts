@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { parse, stringify } from 'yaml'
 import {
   AUTO_INSTALL_ON_APP_QUIT,
+  officialUpdatesEnabled,
   shouldCheckAfterResume,
   supportsAutoUpdates,
   UPDATE_CHECK_INTERVAL_MS
@@ -30,6 +31,13 @@ describe('desktop update policy', () => {
     expect(supportsAutoUpdates(true, 'win32')).toBe(true)
     expect(supportsAutoUpdates(true, 'linux')).toBe(false)
     expect(supportsAutoUpdates(false, 'darwin')).toBe(false)
+    expect(supportsAutoUpdates(true, 'win32', false)).toBe(false)
+  })
+
+  it('keeps official updates unless a local package explicitly disables them', () => {
+    expect(officialUpdatesEnabled(undefined)).toBe(true)
+    expect(officialUpdatesEnabled({ version: '0.12.1' })).toBe(true)
+    expect(officialUpdatesEnabled({ dshDesktopOfficialUpdates: false })).toBe(false)
   })
 
   it('checks after resume only when the interval has elapsed', () => {

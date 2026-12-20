@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 
 /**
  * Set on the Host after a hidden console is attached. Job runner spawns read
@@ -95,9 +96,26 @@ export function enforceWindowsChildProcessHide(cp = childProcess, sync = syncBui
     return originalFork.call(this, modulePath, applyWindowsHide(args))
   }
 
+  // util.promisify(execFile) relies on the custom implementation that resolves
+  // { stdout, stderr }. Replacing the function drops that symbol, so callers
+  // receive only the stdout string and JSON.parse(result.stdout) sees undefined.
+  preserveCustomPromisify(originalExec, cp.exec)
+  preserveCustomPromisify(originalExecFile, cp.execFile)
+
   if (typeof sync === 'function') {
     sync()
   }
+}
+
+/**
+ * Keep Node and Electron promisify contracts after wrapping child_process.
+ * Electron's custom implementation also rewrites executables stored in asar.
+ * @param {Function} original
+ * @param {Function} patched
+ */
+function preserveCustomPromisify(original, patched) {
+  const custom = original[promisify.custom]
+  if (typeof custom === 'function') patched[promisify.custom] = custom
 }
 
 /** SW_HIDE: hide the window and activate another one. */

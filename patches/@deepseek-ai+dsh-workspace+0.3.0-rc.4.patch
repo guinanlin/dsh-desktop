@@ -1,0 +1,81 @@
+diff --git a/node_modules/@deepseek-ai/dsh-workspace/lib/index.js b/node_modules/@deepseek-ai/dsh-workspace/lib/index.js
+index aef56ee..d680df4 100644
+--- a/node_modules/@deepseek-ai/dsh-workspace/lib/index.js
++++ b/node_modules/@deepseek-ai/dsh-workspace/lib/index.js
+@@ -662,6 +662,27 @@ var WorkspaceRegistry = class WorkspaceRegistry extends Service {
+ 	* @param sessionId - The session to unarchive.
+ 	* @returns resolution after durability.
+ 	*/
++	/** Remove a permanently deleted Session from Workspace and archive state. */
++	forgetSession(sessionId) {
++		return this.enqueueOperation(async () => {
++			for (const [workspaceId, record] of this.requireTable().entries()) {
++				if (!record.sessionIds.includes(sessionId)) continue;
++				const entity = this.entities.get(workspaceId);
++				if (entity === void 0) throw new Error(`cannot forget session '${sessionId}': workspace '${workspaceId}' is not published`);
++				await entity.detachSession(sessionId);
++				break;
++			}
++			const state = this.requireState();
++			if (state.archivedSessionIds.includes(sessionId) || state.pinnedSessionIds.includes(sessionId)) await this.setState({
++				...state,
++				archivedSessionIds: state.archivedSessionIds.filter((id) => id !== sessionId),
++				pinnedSessionIds: state.pinnedSessionIds.filter((id) => id !== sessionId)
++			});
++			this.headers.delete(sessionId);
++			this.sessionPaths.delete(sessionId);
++			this.invalidSessionPaths.delete(sessionId);
++		});
++	}
+ 	unarchiveSession(sessionId) {
+ 		return this.enqueueOperation(async () => {
+ 			const state = this.requireState();
+diff --git a/node_modules/@deepseek-ai/dsh-workspace/lib/types/index.d.ts b/node_modules/@deepseek-ai/dsh-workspace/lib/types/index.d.ts
+index 7b15fd2..2978a3c 100644
+--- a/node_modules/@deepseek-ai/dsh-workspace/lib/types/index.d.ts
++++ b/node_modules/@deepseek-ai/dsh-workspace/lib/types/index.d.ts
+@@ -288,6 +288,8 @@ export declare class WorkspaceRegistry extends Service {
+      * @param sessionId - The session to unarchive.
+      * @returns resolution after durability.
+      */
++    /** Remove a permanently deleted Session from Workspace and archive state. */
++    forgetSession(sessionId: SessionId): Promise<void>;
+     unarchiveSession(sessionId: SessionId): Promise<void>;
+     /**
+      * The registry-global pin set: sessions surfaced ahead of every unpinned
+diff --git a/node_modules/@deepseek-ai/dsh-workspace/lib/types/index.js b/node_modules/@deepseek-ai/dsh-workspace/lib/types/index.js
+index 605db7e..2b1069e 100644
+--- a/node_modules/@deepseek-ai/dsh-workspace/lib/types/index.js
++++ b/node_modules/@deepseek-ai/dsh-workspace/lib/types/index.js
+@@ -421,6 +421,31 @@ export class WorkspaceRegistry extends Service {
+      * @param sessionId - The session to unarchive.
+      * @returns resolution after durability.
+      */
++    forgetSession(sessionId) {
++        return this.enqueueOperation(async () => {
++            for (const [workspaceId, record] of this.requireTable().entries()) {
++                if (!record.sessionIds.includes(sessionId))
++                    continue;
++                const entity = this.entities.get(workspaceId);
++                if (entity === undefined) {
++                    throw new Error(`cannot forget session '${sessionId}': workspace '${workspaceId}' is not published`);
++                }
++                await entity.detachSession(sessionId);
++                break;
++            }
++            const state = this.requireState();
++            if (state.archivedSessionIds.includes(sessionId) || state.pinnedSessionIds.includes(sessionId)) {
++                await this.setState({
++                    ...state,
++                    archivedSessionIds: state.archivedSessionIds.filter(id => id !== sessionId),
++                    pinnedSessionIds: state.pinnedSessionIds.filter(id => id !== sessionId),
++                });
++            }
++            this.headers.delete(sessionId);
++            this.sessionPaths.delete(sessionId);
++            this.invalidSessionPaths.delete(sessionId);
++        });
++    }
+     unarchiveSession(sessionId) {
+         return this.enqueueOperation(async () => {
+             // The chain slot serializes against every other registry write, so this

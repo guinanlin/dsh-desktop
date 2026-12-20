@@ -11,41 +11,48 @@ const root = join(import.meta.dirname, '../..')
 const require = createRequire(import.meta.url)
 
 describe('optional-capability product boundaries', () => {
-  it('offers Computer Use and chat import switched off, and keeps them out of shipped profiles and Safe Mode', () => {
+  it('keeps Computer Use and chat import out of shipped profile templates and Safe Mode bundles', () => {
     const official = require('@deepseek-ai/dsh-official-bundles') as {
       OPTIONAL_BUNDLES: readonly string[]
       MORE_BUNDLES: readonly string[]
       PROFILE_TEMPLATES: Record<string, { bundles: readonly string[] }>
+      RETIRED_BUNDLES: ReadonlySet<string>
     }
-    const cua = require('@deepseek-ai/dsh-cua-bundle/package.json') as {
-      dsh?: { bundle?: { platforms?: string[] } }
+    const web = require('@deepseek-ai/dsh-web-app/package.json') as {
+      dsh?: { bundle?: { patch?: string[] } }
     }
+    expect(official.RETIRED_BUNDLES.has('@deepseek-ai/dsh-deepseek-chat-import')).toBe(true)
+    expect(official.OPTIONAL_BUNDLES).not.toContain('@deepseek-ai/dsh-cua-bundle')
+    expect(official.MORE_BUNDLES).not.toContain('@deepseek-ai/dsh-cua-bundle')
     for (const name of ['@deepseek-ai/dsh-cua-bundle', '@deepseek-ai/dsh-deepseek-chat-import']) {
-      expect(official.OPTIONAL_BUNDLES).toContain(name)
-      expect(official.MORE_BUNDLES).toContain(name)
       expect(SAFE_MODE_BUNDLES).not.toContain(name)
       for (const template of Object.values(official.PROFILE_TEMPLATES)) {
         expect(template.bundles).not.toContain(name)
       }
     }
-    expect(cua.dsh?.bundle?.platforms).toEqual(['darwin', 'win32'])
+    expect(web.dsh?.bundle?.patch).toContain('./cua.patch.yml')
   })
 
   it.each(['darwin', 'win32', 'linux'])('loads only the matching native Computer Use provider on %s', async platform => {
-    const manifest = require('@deepseek-ai/dsh-cua-bundle/package.json') as {
-      dsh: { bundle: { patch: string } }
+    const manifest = require('@deepseek-ai/dsh-web-app/package.json') as {
       optionalDependencies: Record<string, string>
     }
-    const source = await readFile(join(root, 'node_modules/@deepseek-ai/dsh-cua-bundle', manifest.dsh.bundle.patch), 'utf8')
+    const source = await readFile(join(root, 'node_modules/@deepseek-ai/dsh-web-app/cua.patch.yml'), 'utf8')
     // Use the shipped declarative platform expressions without importing native
     // providers or probing the developer desktop. Each evaluation gets only a
-    // simulated platform; the registered entries themselves come from the bundle.
+    // simulated platform; the registered entries themselves come from the Web composition.
+    interface CuaPatchRow { name?: string; disabled?: boolean; config?: unknown }
     const layers = parse(source, { customTags: [{
       tag: 'tag:yaml.org,2002:js',
       resolve: (expression: string) => vm.runInNewContext(expression, { process: { platform } })
-    }] }) as { insert: { name: string; disabled?: boolean }[] }[]
-    const rows = layers.flatMap(layer => layer.insert)
-    const nativeProviders = rows.filter(row => row.name === '@deepseek-ai/dsh-cua-macos' || row.name === '@deepseek-ai/dsh-cua-windows')
+    }] }) as { insert: CuaPatchRow[] }[]
+    const rows = layers.flatMap(layer => layer.insert.flatMap(row => [
+      row,
+      ...(Array.isArray(row.config) ? row.config as CuaPatchRow[] : [])
+    ]))
+    const nativeProviders = rows.filter((row): row is CuaPatchRow & { name: string } =>
+      row.name === '@deepseek-ai/dsh-cua-macos' || row.name === '@deepseek-ai/dsh-cua-windows'
+    )
     expect(nativeProviders.map(row => row.name)).toEqual(['@deepseek-ai/dsh-cua-macos', '@deepseek-ai/dsh-cua-windows'])
     for (const row of nativeProviders) expect(manifest.optionalDependencies[row.name]).toBeDefined()
     expect(nativeProviders.filter(row => row.disabled !== true).map(row => row.name)).toEqual(
@@ -68,7 +75,7 @@ describe('optional-capability product boundaries', () => {
       'dsh-cua-macos/native/bin/darwin-x64/generation/DSH Computer Use.app/Contents/MacOS/dsh-cua-native',
       'dsh-cua-macos/native/bin/darwin-x64/generation/DSH Computer Use.app/Contents/_CodeSignature/CodeResources',
       'dsh-cua-windows/native/bin/win-x64/dsh-cua-windows.exe',
-      'dsh-cua-windows/native/bin/win-x64/dsh-cua-windows.runtimeconfig.json'
+      'dsh-cua-windows/native/bin/win-x64/cua-helper.json'
     ]) expect(covered('node_modules/@deepseek-ai/' + file), file).toBe(true)
   })
 
@@ -97,11 +104,11 @@ describe('optional-capability product boundaries', () => {
   it.runIf(process.platform === 'win32')('ships the actual Windows helper selected by the installed provider', async () => {
     // This target-native check deliberately fails if the upstream optional package
     // omits native/bin, even when the unpack glob itself is correct.
-    const { verifyPayload } = await import('../../scripts/cua-windows/payload.mjs')
+    const { existingPayload } = await import('../../scripts/cua-windows/payload.mjs')
     const directory = join(root, 'node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-' + process.arch)
     await access(join(directory, 'dsh-cua-windows.exe'), constants.X_OK)
-    // A lone exe cannot prove the self-contained runtime or same-version source.
-    await verifyPayload(directory)
+    // The published helper manifest must match the installed 0.3 payload hashes.
+    expect(await existingPayload(directory)).toBeTruthy()
   })
 
   it('keeps application updates on the product feed and out of the official update modules', async () => {
