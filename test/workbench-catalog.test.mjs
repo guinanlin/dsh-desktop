@@ -1,6 +1,9 @@
-import { readFile } from 'node:fs/promises'
-import { describe, expect, it, vi } from 'vitest'
-import { DEFAULT_CATALOG_URL, createCatalogReader, validatePublishedCatalog } from '../packages/dsh-desktop-workbenches/catalog.mjs'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
+import { DEFAULT_CATALOG_PATH, createCatalogReader, validatePublishedCatalog } from '../packages/dsh-desktop-workbenches/catalog.mjs'
+import { apply } from '../packages/dsh-desktop-workbenches/index.js'
 
 function catalog() {
   return {
@@ -18,23 +21,29 @@ function catalog() {
   }
 }
 
-function deferred() {
-  let resolve
-  const promise = new Promise(done => { resolve = done })
-  return { promise, resolve }
+const roots = []
+async function catalogFile(contents = JSON.stringify(catalog())) {
+  const root = await mkdtemp(join(tmpdir(), 'workbench-catalog-'))
+  roots.push(root)
+  const path = join(root, 'index.json')
+  await writeFile(path, contents)
+  return path
 }
+afterEach(async () => { await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true }))) })
 
 describe('Awesome workbench published catalog', () => {
-  it('uses the DSH Desktop market domain', () => {
-    expect(DEFAULT_CATALOG_URL).toBe('https://market.dshdesktop.com/index.json')
+  it('reads the bundled catalog file beside the workbench plugin', async () => {
+    expect(DEFAULT_CATALOG_PATH.replaceAll('\\', '/')).toMatch(/packages\/dsh-desktop-workbenches\/snapshots\/index\.json$/)
+    const snapshot = JSON.parse(await readFile(DEFAULT_CATALOG_PATH, 'utf8'))
+    await expect(createCatalogReader()()).resolves.toEqual({ catalog: validatePublishedCatalog(snapshot), stale: false })
   })
 
   it('keeps a valid published catalog snapshot for inspection', async () => {
     const snapshot = JSON.parse(await readFile(new URL('../packages/dsh-desktop-workbenches/snapshots/index.json', import.meta.url), 'utf8'))
-    const catalog = validatePublishedCatalog(snapshot)
-    expect(catalog.schemaVersion).toBe(2)
-    expect(catalog.kind).toBe('catalog')
-    expect(catalog.workbenches.length).toBeGreaterThan(0)
+    const value = validatePublishedCatalog(snapshot)
+    expect(value.schemaVersion).toBe(2)
+    expect(value.kind).toBe('catalog')
+    expect(value.workbenches.length).toBeGreaterThan(0)
   })
 
   it('uses the published repository identity as the workbench identity', () => {
@@ -66,87 +75,40 @@ describe('Awesome workbench published catalog', () => {
     expect(() => validatePublishedCatalog(duplicate)).toThrow('legacy identity')
   })
 
-  it('caches successful reads and serves the last good catalog after a refresh failure', async () => {
-    let time = 0
-    const fetch = vi.fn()
-      .mockResolvedValueOnce(Response.json(catalog()))
-      .mockRejectedValueOnce(new Error('offline'))
-    const read = createCatalogReader({ fetch, now: () => time })
-    await expect(read()).resolves.toMatchObject({ stale: false })
-    time = 16 * 60 * 1000
-    await expect(read()).resolves.toMatchObject({ stale: true })
-    expect(fetch).toHaveBeenCalledTimes(2)
+  it('reads a local catalog file for both cached and forced requests', async () => {
+    const catalogPath = await catalogFile()
+    const read = createCatalogReader({ catalogPath })
+    await expect(read({ cachedOnly: true })).resolves.toEqual({ catalog: catalog(), stale: false })
+    await expect(read({ force: true })).resolves.toEqual({ catalog: catalog(), stale: false })
   })
 
-  it('keeps normal reads within the TTL cached while force refresh bypasses it', async () => {
-    let time = 0
-    const first = catalog()
-    const second = catalog()
-    second.workbenches[0].name = '刷新后的项目助手'
-    const fetch = vi.fn()
-      .mockResolvedValueOnce(Response.json(first))
-      .mockResolvedValueOnce(Response.json(second))
-    const read = createCatalogReader({ fetch, now: () => time })
-
-    await expect(read()).resolves.toMatchObject({ stale: false, catalog: { workbenches: [{ name: '项目助手' }] } })
-    time = 10 * 60 * 1000
+  it('re-reads the local file after it changes', async () => {
+    const catalogPath = await catalogFile()
+    const read = createCatalogReader({ catalogPath })
     await expect(read()).resolves.toMatchObject({ catalog: { workbenches: [{ name: '项目助手' }] } })
-    expect(fetch).toHaveBeenCalledTimes(1)
-    await expect(read({ force: true })).resolves.toMatchObject({ stale: false, catalog: { workbenches: [{ name: '刷新后的项目助手' }] } })
-    expect(fetch).toHaveBeenCalledTimes(2)
+    const next = catalog()
+    next.workbenches[0].name = '刷新后的项目助手'
+    await writeFile(catalogPath, JSON.stringify(next))
+    await expect(read({ force: true })).resolves.toMatchObject({ catalog: { workbenches: [{ name: '刷新后的项目助手' }] } })
   })
 
-  it('shares one pending request across concurrent force refreshes', async () => {
-    const response = deferred()
-    const fetch = vi.fn(() => response.promise)
-    const read = createCatalogReader({ fetch })
-
-    const first = read({ force: true })
-    const second = read({ force: true })
-    expect(fetch).toHaveBeenCalledTimes(1)
-    response.resolve(Response.json(catalog()))
-    await expect(Promise.all([first, second])).resolves.toEqual([
-      expect.objectContaining({ stale: false }),
-      expect.objectContaining({ stale: false })
-    ])
-    expect(fetch).toHaveBeenCalledTimes(1)
+  it('rejects a missing, invalid or oversized local catalog', async () => {
+    await expect(createCatalogReader({ catalogPath: join(tmpdir(), 'missing-workbench-catalog.json') })()).rejects.toThrow('missing')
+    await expect(createCatalogReader({ catalogPath: await catalogFile('{broken') })()).rejects.toThrow('invalid JSON')
+    await expect(createCatalogReader({ catalogPath: await catalogFile(' '.repeat(2 * 1024 * 1024 + 1)) })()).rejects.toThrow('too large')
   })
 
-  it('allows a slow catalog request for 30 seconds before aborting it', async () => {
-    vi.useFakeTimers()
-    try {
-      let signal
-      const fetch = vi.fn((_, options) => {
-        signal = options.signal
-        return new Promise((_, reject) => {
-          signal.addEventListener('abort', () => reject(signal.reason), { once: true })
-        })
-      })
-      const read = createCatalogReader({ fetch })
-      const result = read()
-      const rejection = expect(result).rejects.toThrow('Workbench catalog request timed out.')
-
-      await vi.advanceTimersByTimeAsync(10_000)
-      expect(signal.aborted).toBe(false)
-      await vi.advanceTimersByTimeAsync(19_999)
-      expect(signal.aborted).toBe(false)
-      await vi.advanceTimersByTimeAsync(1)
-      expect(signal.aborted).toBe(true)
-      await rejection
-    } finally {
-      vi.useRealTimers()
+  it('serves the bundled catalog through the host route without a network fetch', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'dsh-workbench-catalog-route-'))
+    roots.push(root)
+    const routes = []
+    apply({ effect: fn => fn(), inject() {}, reflect: { provide() {} }, connection: { fetch: { register(route) { routes.push(route) } } } }, { root })
+    const route = routes.find(value => value.path === '/api/desktop-workbenches/catalog')
+    const snapshot = JSON.parse(await readFile(DEFAULT_CATALOG_PATH, 'utf8'))
+    for (const query of ['?cache=1', '?force=1', '']) {
+      const response = await route.fetch(new Request(`http://localhost/api/desktop-workbenches/catalog${query}`))
+      expect(response.status).toBe(200)
+      await expect(response.json()).resolves.toEqual({ catalog: validatePublishedCatalog(snapshot), stale: false })
     }
-  })
-
-  it('serves the last good catalog as stale when a forced refresh fails inside the TTL', async () => {
-    const fetch = vi.fn()
-      .mockResolvedValueOnce(Response.json(catalog()))
-      .mockRejectedValueOnce(new Error('offline'))
-    const read = createCatalogReader({ fetch })
-
-    const good = await read()
-    const fallback = await read({ force: true })
-    expect(fallback).toMatchObject({ stale: true, catalog: good.catalog })
-    expect(fetch).toHaveBeenCalledTimes(2)
   })
 })

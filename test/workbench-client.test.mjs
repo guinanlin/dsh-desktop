@@ -636,7 +636,7 @@ describe('desktop workbench client navigation', () => {
     if (failure) {
       const notice = ui.find(ui.render(), node => node.type?.name === 'Notice')[0]
       const tree = notice.type(notice.props)
-      expect(JSON.stringify(tree)).toContain('在线市场暂时无法更新，正在显示上一次成功读取的目录。')
+      expect(JSON.stringify(tree)).toContain('工作台目录暂时无法更新，正在显示上一次成功读取的目录。')
       expect(ui.button(tree, '重试').props.disabled).toBe(false)
     } else expect(service.catalogError).toBe('')
     service.dispose()

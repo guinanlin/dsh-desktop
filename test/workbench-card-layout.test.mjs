@@ -169,7 +169,7 @@ describe('compact workbench card states', () => {
   it('keeps cached cards and offers retry when the online refresh returns stale data', async () => {
     const ui = await mountCard({ state: 'catalog-stale' })
     try {
-      expect(ui.document.querySelector('.dshWbNotice').textContent).toContain('在线市场暂时无法更新，正在显示上一次成功读取的目录。')
+      expect(ui.document.querySelector('.dshWbNotice').textContent).toContain('工作台目录暂时无法更新，正在显示上一次成功读取的目录。')
       expect([...ui.document.querySelectorAll('.dshWbNotice button')].find(button => button.textContent === '重试').disabled).toBe(false)
       expect(ui.document.querySelectorAll('article')).toHaveLength(1)
     } finally { await ui.close() }

@@ -139,7 +139,7 @@ Start by asking for the first piece of information still missing.`,
       '工作台安装变更需要重启 Harness 后生效。已有会话和数据不受影响。 ': 'Restart Harness to apply workbench installation changes. Existing sessions and data are preserved. ',
       '工作台安装完成，刷新页面后生效。已有会话和数据不受影响。 ': 'Reload the page to apply workbench installation changes. Existing sessions and data are preserved. ',
       '正在重启…': 'Restarting…', '立即重启': 'Restart now', '立即刷新': 'Reload now', '请从菜单 Harness → 重启 Harness。': 'Use Harness → Restart Harness in the menu.',
-      '重新加载': 'Reload', '正在读取本地工作台…': 'Loading local workbenches…', '在线市场暂时无法读取，仍可使用已安装的工作台。 ': 'The online market is temporarily unavailable. Installed workbenches still work. ', '重试': 'Retry', '在线市场暂时无法更新，正在显示上一次成功读取的目录。': 'The online market could not be refreshed. Showing the last available catalog.',
+      '重新加载': 'Reload', '正在读取本地工作台…': 'Loading local workbenches…', '工作台目录暂时无法读取，仍可使用已安装的工作台。 ': 'The workbench catalog is temporarily unavailable. Installed workbenches still work. ', '重试': 'Retry', '工作台目录暂时无法更新，正在显示上一次成功读取的目录。': 'The workbench catalog could not be refreshed. Showing the last available catalog.',
       '暂无': 'N/A', '作者': 'Author', '工作台信息': 'Workbench information', 'GitHub Stars：暂无数据': 'GitHub stars: no data', '下载数：暂无数据': 'Downloads: no data', '下载数': 'Downloads',
       '会话': 'Sessions', '业务区域': 'Business area', '轮播': 'carousel', '上一张': 'Previous image', '下一张': 'Next image', '截图放大预览': 'Screenshot preview', '关闭截图预览': 'Close screenshot preview', '关闭': 'Close',
       '适用人群': 'Audience', '取消': 'Cancel', '确认卸载': 'Uninstall', '确认移除': 'Remove', '卸载': 'Uninstall', '移除': 'Remove',
@@ -1001,7 +1001,7 @@ Start by asking for the first piece of information still missing.`,
           try {
             const catalog = await this.readCatalog(true)
             if (this.disposed) return
-            if (!catalog) throw new Error('在线市场暂时无法读取，仍可使用已安装的工作台。 ')
+            if (!catalog) throw new Error('工作台目录暂时无法读取，仍可使用已安装的工作台。 ')
             this.catalogRevision++
             this.catalogLoaded = true
             this.remoteCatalog = catalog.entries
@@ -2115,7 +2115,7 @@ Start by asking for the first piece of information still missing.`,
       if (!ready) return error ? null : h('div', { className: 'dshWbNotice', role: 'status' }, tr('正在读取本地工作台…'))
       if (!showCatalogStatus) return null
       if (catalogRefreshing) return h('div', { className: 'dshWbNotice dshWbCatalogProgress', role: 'status', 'aria-live': 'polite' }, h(MarketIcon, { name: 'refresh', size: 14 }), tr(catalogLoaded || service.remoteCatalog.length > 0 ? '正在更新目录…' : '正在首次读取市场目录…'))
-      if (catalogError || catalogStale) return h('div', { className: 'dshWbNotice', role: 'status' }, tr(catalogLoaded || service.remoteCatalog.length > 0 ? '在线市场暂时无法更新，正在显示上一次成功读取的目录。' : '在线市场暂时无法读取，仍可使用已安装的工作台。 '), h(Button, { disabled: catalogRefreshing, onClick: () => service.run(service.refreshCatalog()) }, tr('重试')))
+      if (catalogError || catalogStale) return h('div', { className: 'dshWbNotice', role: 'status' }, tr(catalogLoaded || service.remoteCatalog.length > 0 ? '工作台目录暂时无法更新，正在显示上一次成功读取的目录。' : '工作台目录暂时无法读取，仍可使用已安装的工作台。 '), h(Button, { disabled: catalogRefreshing, onClick: () => service.run(service.refreshCatalog()) }, tr('重试')))
       return null
     }
     function RestartNotice({ service, t }) {
