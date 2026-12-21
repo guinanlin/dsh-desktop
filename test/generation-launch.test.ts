@@ -74,7 +74,11 @@ describe('the launch-process half of the generation model', () => {
     homes.push(home)
     await prepareGenerationsForLaunch(home, silent, 'desktop')
     const manifest = JSON.parse(await readFile(join(home, 'profiles', 'desktop', 'package.json'), 'utf8'))
-    expect(manifest.dsh.profile.bundles).toEqual(['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'])
+    expect(manifest.dsh.profile.bundles).toEqual([
+      '@deepseek-ai/dsh-base',
+      '@deepseek-ai/dsh-web-app',
+      '@deepseek-ai/dsh-client-ui-connectors'
+    ])
     await expect(lstat(join(home, 'profiles', 'web'))).rejects.toMatchObject({ code: 'ENOENT' })
     await expect(lstat(join(home, 'profiles', 'node_modules'))).rejects.toMatchObject({ code: 'ENOENT' })
   })

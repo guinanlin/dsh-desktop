@@ -33,7 +33,11 @@ type Note = (line: string) => void
  * Stopped Harness is the only moment a removal is safe — a plugin could still
  * be importing from a generation while it runs.
  */
-const DESKTOP_PROFILE_BUNDLES = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] as const
+const DESKTOP_PROFILE_BUNDLES = [
+  '@deepseek-ai/dsh-base',
+  '@deepseek-ai/dsh-web-app',
+  '@deepseek-ai/dsh-client-ui-connectors'
+] as const
 
 export async function prepareGenerationsForLaunch(dshHome: string, note: Note, profile = 'web'): Promise<void> {
   // Projection must not invent an empty profile manifest. On a first launch,
@@ -49,7 +53,7 @@ export async function prepareGenerationsForLaunch(dshHome: string, note: Note, p
       initProfile(profileDir, template.bundles)
     } else if (profile === 'desktop') {
       // Official desktop has no shipped template. Its first manifest is the
-      // same core pair the installed Desktop profile uses, not the web template.
+      // core pair plus the experimental Connectors bundle, not the web template.
       initProfile(profileDir, DESKTOP_PROFILE_BUNDLES)
     } else {
       throw new Error(`dsh desktop: no profile template for ${profile}`)

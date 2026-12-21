@@ -1,7 +1,8 @@
-import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CONNECTORS_BUNDLE } from '../../src/main/profile/connectors-default'
 import { prepareDesktopProfileForHost } from '../../src/main/shell/profile-startup'
 import { DesktopBackendController } from '../../src/main/shell/backend/backend-controller'
 
@@ -39,6 +40,21 @@ describe('desktop Profile startup', () => {
     await prepareDesktopProfileForHost(input)
     expect(deps.lease).toHaveBeenCalledExactlyOnceWith(input.dshHome, 'desktop', expect.any(Function))
     expect(deps.project).toHaveBeenCalledExactlyOnceWith(input.dshHome, input.note, 'desktop')
+  })
+
+  it('enables the experimental Connectors bundle on the normal desktop profile', async () => {
+    const input = await options()
+    await writeFile(join(input.dshHome, 'profiles', 'desktop', 'package.json'), `${JSON.stringify({
+      name: 'dsh-profile-desktop',
+      private: true,
+      dependencies: {},
+      dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] } }
+    })}\n`)
+    await prepareDesktopProfileForHost(input)
+    const manifest = JSON.parse(await readFile(join(input.dshHome, 'profiles', 'desktop', 'package.json'), 'utf8')) as {
+      dsh: { profile: { bundles: string[] } }
+    }
+    expect(manifest.dsh.profile.bundles).toContain(CONNECTORS_BUNDLE)
   })
 
   it('preserves generation preparation failures and does not create a Host', async () => {
