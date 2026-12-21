@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CATALOG_URL, createCatalogReader, validatePublishedCatalog } from '../packages/dsh-desktop-workbenches/catalog.mjs'
 
@@ -26,6 +27,14 @@ function deferred() {
 describe('Awesome workbench published catalog', () => {
   it('uses the DSH Desktop market domain', () => {
     expect(DEFAULT_CATALOG_URL).toBe('https://market.dshdesktop.com/index.json')
+  })
+
+  it('keeps a valid published catalog snapshot for inspection', async () => {
+    const snapshot = JSON.parse(await readFile(new URL('../packages/dsh-desktop-workbenches/snapshots/index.json', import.meta.url), 'utf8'))
+    const catalog = validatePublishedCatalog(snapshot)
+    expect(catalog.schemaVersion).toBe(2)
+    expect(catalog.kind).toBe('catalog')
+    expect(catalog.workbenches.length).toBeGreaterThan(0)
   })
 
   it('uses the published repository identity as the workbench identity', () => {
