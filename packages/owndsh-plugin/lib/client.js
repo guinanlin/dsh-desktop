@@ -1516,7 +1516,7 @@ function EnterpriseSkillMarket({ store, active }) {
     return source.filter((skill) => (selectedCategory === ALL_SKILLS_CATEGORY || skillCategory(skill) === selectedCategory) && (!needle || [skill.name, skill.displayName, skill.description, skill.category ?? ""].join(" ").toLowerCase().includes(needle)));
   }, [allRows, installedOnly, query, selectedCategory, snapshot.skills]);
   const notice = messageFor(snapshot.errorCode);
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: skill_market_default.market, "aria-label": "OwnDsh \u6280\u80FD", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: skill_market_default.market, "aria-label": "DtyDsh \u6280\u80FD", children: [
     /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: skill_market_default.toolbar, children: [
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: skill_market_default.search, children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Search, { "aria-hidden": true, size: 16 }),
@@ -1536,7 +1536,7 @@ function EnterpriseSkillMarket({ store, active }) {
       categories.map((value) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_dsh_client_ui_primitives2.Pill, { active: selectedCategory === value, "aria-pressed": selectedCategory === value, onClick: () => setCategory(value), children: value }, value))
     ] }),
     notice ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: skill_market_default.notice, role: "alert", children: notice }) : null,
-    snapshot.phase === "loading" && snapshot.skills.length === 0 && snapshot.availableSkills.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: skill_market_default.empty, children: "\u6B63\u5728\u8BFB\u53D6\u6280\u80FD\u2026" }) : rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: skill_market_default.empty, children: query ? "\u6682\u65E0\u5339\u914D\u7684\u6280\u80FD\u3002" : installedOnly ? "\u8FD8\u6CA1\u6709\u5B89\u88C5 OwnDsh \u6280\u80FD\u3002" : "\u6682\u65E0\u53EF\u5B89\u88C5\u7684\u6280\u80FD\u3002" }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: skill_market_default.grid, children: rows.map((skill) => "enabled" in skill ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SkillCard, { skill, store }, skill.name) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(AvailableSkillCard, { skill, store }, skill.name)) })
+    snapshot.phase === "loading" && snapshot.skills.length === 0 && snapshot.availableSkills.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: skill_market_default.empty, children: "\u6B63\u5728\u8BFB\u53D6\u6280\u80FD\u2026" }) : rows.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: skill_market_default.empty, children: query ? "\u6682\u65E0\u5339\u914D\u7684\u6280\u80FD\u3002" : installedOnly ? "\u8FD8\u6CA1\u6709\u5B89\u88C5 DtyDsh \u6280\u80FD\u3002" : "\u6682\u65E0\u53EF\u5B89\u88C5\u7684\u6280\u80FD\u3002" }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: skill_market_default.grid, children: rows.map((skill) => "enabled" in skill ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(SkillCard, { skill, store }, skill.name) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(AvailableSkillCard, { skill, store }, skill.name)) })
   ] });
 }
 
@@ -1547,7 +1547,7 @@ var OWNDSH_ANIMATED_ICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAA
 var CONNECTION_PRESENTATION = {
   UNCONFIGURED: {
     title: "\u914D\u7F6E\u4F01\u4E1A\u670D\u52A1",
-    description: "\u8BBE\u7F6E OwnDsh Server \u5730\u5740\u540E\u5373\u53EF\u767B\u5F55",
+    description: "\u8BBE\u7F6E DtyDsh Server \u5730\u5740\u540E\u5373\u53EF\u767B\u5F55",
     color: "var(--dsw-alias-accent-primary, #2563eb)",
     icon: "building"
   },
@@ -1808,8 +1808,8 @@ function LogoutConfirmation({ store, disabled, children }) {
   return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
     ConfirmAction,
     {
-      title: "\u9000\u51FA OwnDsh \u8D26\u53F7",
-      description: "\u786E\u5B9A\u9000\u51FA OwnDsh \u8D26\u53F7\u5417\uFF1F",
+      title: "\u9000\u51FA DtyDsh \u8D26\u53F7",
+      description: "\u786E\u5B9A\u9000\u51FA DtyDsh \u8D26\u53F7\u5417\uFF1F",
       confirmLabel: "\u9000\u51FA\u767B\u5F55",
       disabled,
       onConfirm: () => {
@@ -1865,8 +1865,8 @@ function UninstallAction({ store, snapshot, quiet = false }) {
   return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
     ConfirmAction,
     {
-      title: "\u5378\u8F7D OwnDsh",
-      description: "\u5C06\u79FB\u9664 OwnDsh \u548C\u5168\u90E8\u53D7\u7BA1\u63D2\u4EF6\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F",
+      title: "\u5378\u8F7D DtyDsh",
+      description: "\u5C06\u79FB\u9664 DtyDsh \u548C\u5168\u90E8\u53D7\u7BA1\u63D2\u4EF6\u3002\u786E\u5B9A\u7EE7\u7EED\u5417\uFF1F",
       confirmLabel: "\u786E\u8BA4\u5378\u8F7D",
       disabled: snapshot.busy !== void 0,
       onConfirm: () => {
@@ -1882,7 +1882,7 @@ function UninstallAction({ store, snapshot, quiet = false }) {
           icon: snapshot.busy === "uninstall" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(LoaderCircle, { "aria-hidden": true, size: 14, style: { animation: "own-refresh-spin 1s linear infinite" } }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Trash2, { "aria-hidden": true, size: 14 }),
           disabled: snapshot.busy !== void 0,
           onClick: open,
-          children: snapshot.busy === "uninstall" ? "\u6B63\u5728\u5378\u8F7D\u2026" : "\u5378\u8F7D OwnDsh"
+          children: snapshot.busy === "uninstall" ? "\u6B63\u5728\u5378\u8F7D\u2026" : "\u5378\u8F7D DtyDsh"
         }
       )
     }
@@ -1922,7 +1922,7 @@ function ServerUrlEditor({
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
             "input",
             {
-              "aria-label": "OwnDsh Server \u5730\u5740",
+              "aria-label": "DtyDsh Server \u5730\u5740",
               autoComplete: "url",
               disabled: snapshot.busy !== void 0,
               onChange: (event) => {
@@ -2026,7 +2026,7 @@ function EnterpriseAccountContent({ store }) {
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(UninstallAction, { store, snapshot, quiet: true })
     ] }),
-    snapshot.uninstallRestartRequested === false ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { role: "status", style: { color: "var(--dsw-alias-status-warning, #b54708)", fontSize: 13 }, children: "OwnDsh \u5DF2\u5378\u8F7D\uFF0C\u8BF7\u624B\u52A8\u91CD\u542F Harness\u3002" }) : null
+    snapshot.uninstallRestartRequested === false ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { role: "status", style: { color: "var(--dsw-alias-status-warning, #b54708)", fontSize: 13 }, children: "DtyDsh \u5DF2\u5378\u8F7D\uFF0C\u8BF7\u624B\u52A8\u91CD\u542F Harness\u3002" }) : null
   ] });
 }
 function EnterpriseSettingsSection(props) {
@@ -2065,9 +2065,9 @@ function EnterpriseSettingsSection(props) {
     ` }),
     /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("h2", { id: headingId, style: { ...heading, alignItems: "center", display: "flex", gap: 9 }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { alt: "", "aria-hidden": true, src: OWNDSH_ICON, style: { borderRadius: 6, height: 24, width: 24 } }),
-      "OwnDsh \u8BBE\u7F6E"
+      "DtyDsh \u8BBE\u7F6E"
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { role: "tablist", "aria-label": "OwnDsh \u8BBE\u7F6E", style: tabs, children: rows.map((row, index) => {
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { role: "tablist", "aria-label": "DtyDsh \u8BBE\u7F6E", style: tabs, children: rows.map((row, index) => {
       const selected = activeTab === row.id;
       return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "button",
@@ -2304,8 +2304,8 @@ function EnterpriseAccessGate(props) {
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("source", { media: "(prefers-reduced-motion: reduce)", srcSet: OWNDSH_ICON }),
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { alt: "", "aria-hidden": true, height: 48, src: OWNDSH_ANIMATED_ICON, style: { borderRadius: 12, boxShadow: "0 1px 2px rgba(16, 24, 40, 0.08)", display: "block" }, width: 48 })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h1", { id: "enterprise-access-title", style: { fontSize: 28, fontWeight: 650, lineHeight: "36px", margin: "18px 0 0" }, children: "OwnDsh" }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { style: { color: "var(--dsw-alias-label-secondary, #475467)", fontSize: 13, lineHeight: "20px", margin: "5px 0 0" }, children: "OwnDsh - Truly Own Your DeepSeek-Harness" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h1", { id: "enterprise-access-title", style: { fontSize: 28, fontWeight: 650, lineHeight: "36px", margin: "18px 0 0" }, children: "DtyDsh" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { style: { color: "var(--dsw-alias-label-secondary, #475467)", fontSize: 13, lineHeight: "20px", margin: "5px 0 0" }, children: "DtyDsh - Truly Own Your DeepSeek-Harness" }),
         /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: { marginTop: 38, width: "100%" }, children: [
           /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { style: { alignItems: "center", display: "flex", gap: 7, justifyContent: "center" }, children: [
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(StateIcon, { presentation, size: 16 }),
@@ -2357,7 +2357,7 @@ function EnterpriseAccessGate(props) {
           ] })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { style: { marginTop: 16 }, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(UninstallAction, { store: props.store, snapshot }) }),
-        snapshot.uninstallRestartRequested === false ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { role: "status", style: { color: "var(--dsw-alias-status-warning, #b54708)", fontSize: 13, margin: "12px 0 0" }, children: "OwnDsh \u5DF2\u5378\u8F7D\uFF0C\u8BF7\u624B\u52A8\u91CD\u542F Harness\u3002" }) : null
+        snapshot.uninstallRestartRequested === false ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { role: "status", style: { color: "var(--dsw-alias-status-warning, #b54708)", fontSize: 13, margin: "12px 0 0" }, children: "DtyDsh \u5DF2\u5378\u8F7D\uFF0C\u8BF7\u624B\u52A8\u91CD\u542F Harness\u3002" }) : null
       ] })
     }
   );
@@ -20403,7 +20403,7 @@ var import_jsx_runtime6 = require("react/jsx-runtime");
 function EnterpriseAccountLauncher({ store, remoteApi, wide, openSettings, settingsShortcut }) {
   const snapshot = (0, import_react9.useSyncExternalStore)(store.subscribe, store.getSnapshot, store.getSnapshot);
   const user = enterpriseAccessBlocked(snapshot.status?.state) ? void 0 : snapshot.status?.user;
-  const label = user?.displayName || user?.username || "OwnDsh \u8D26\u53F7";
+  const label = user?.displayName || user?.username || "DtyDsh \u8D26\u53F7";
   const [open, setOpen] = (0, import_react9.useState)(false);
   const [remoteOpen, setRemoteOpen] = (0, import_react9.useState)(false);
   (0, import_react9.useEffect)(() => {
@@ -20498,7 +20498,7 @@ function apply(ctx) {
     name: "settings.section",
     id: "enterprise",
     order: 25,
-    label: "OwnDsh \u8BBE\u7F6E",
+    label: "DtyDsh \u8BBE\u7F6E",
     inject: () => ({
       store,
       skillStore,
