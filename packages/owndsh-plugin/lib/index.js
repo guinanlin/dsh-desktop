@@ -20049,7 +20049,7 @@ var EnterpriseSkillRuntime = class {
   get root() {
     return this.#root;
   }
-  /** 动作入口重新确认 skill 仍是 OwnDsh 根下的完整副本。 */
+  /** 动作入口重新确认 skill 仍是 DtyDsh 根下的完整副本。 */
   async assertInstalled(name2) {
     await this.#exclusive(async () => {
       if (await this.#find(name2) === void 0)
@@ -20661,7 +20661,7 @@ var EnterprisePlatformService = class extends Service2 {
   bootstrap() {
     return this.bootstrapSnapshot === void 0 ? void 0 : structuredClone(this.bootstrapSnapshot);
   }
-  /** 读取 OwnDsh 专用全局 skill 的本地脱敏清单；不要求企业账号在线。 */
+  /** 读取 DtyDsh 专用全局 skill 的本地脱敏清单；不要求企业账号在线。 */
   skills() {
     this.assertOpen();
     return this.skillRuntime.list();
@@ -21633,7 +21633,7 @@ var McpOAuthProvider = class {
       token_endpoint_auth_method: "none",
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
-      client_name: "OwnDsh",
+      client_name: "DtyDsh",
       ...options.scopes?.length ? { scope: options.scopes.join(" ") } : {}
     };
   }
@@ -21974,7 +21974,7 @@ function mountMcpTools(ctx, access2) {
     if (!owned(exec.name)) return void 0;
     if (stopped || !access2.fresh()) return "MCP_POLICY_STALE";
     if (access2.authorizationRequired?.().some((name2) => exec.name.startsWith(prefix(name2)))) {
-      return "MCP_AUTH_REQUIRED: \u6388\u6743\u5DF2\u5931\u6548\uFF0C\u8BF7\u5230 OwnDsh \u8BBE\u7F6E \u2192 MCP \u91CD\u65B0\u6388\u6743\uFF0C\u5B8C\u6210\u540E\u7EE7\u7EED\u5F53\u524D\u5BF9\u8BDD\u3002";
+      return "MCP_AUTH_REQUIRED: \u6388\u6743\u5DF2\u5931\u6548\uFF0C\u8BF7\u5230 DtyDsh \u8BBE\u7F6E \u2192 MCP \u91CD\u65B0\u6388\u6743\uFF0C\u5B8C\u6210\u540E\u7EE7\u7EED\u5F53\u524D\u5BF9\u8BDD\u3002";
     }
     if (dirty) return "MCP_NOT_READY";
     const entry = catalog.get(exec.name);
@@ -33555,7 +33555,7 @@ function apply(ctx, config2) {
   }, {
     uninstallPlugin: async () => {
       const result = await ctx.pluginManager.removeBundle("owndsh-plugin");
-      if (result.application === "failed") throw new Error(result.error?.diagnostic ?? "OwnDsh uninstall failed");
+      if (result.application === "failed") throw new Error(result.error?.diagnostic ?? "DtyDsh uninstall failed");
       return desktopActions === void 0 || result.application !== "restart-required" ? {} : {
         restart: () => {
           void desktopActions.requestRestart().catch(() => {

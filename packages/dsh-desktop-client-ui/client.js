@@ -236,75 +236,75 @@ window.__ModuleLoader__.load({
     const REMOTE_MODELS_NS = 'dsh-desktop-remote-models'
     const remoteModelMessages = {
       zh: {
-        title: 'OwnDsh 远端模型',
-        description: '由已登录的 OwnDsh Server 提供，可与上方自行配置的本地模型一起使用。',
+        title: 'DtyDsh 远端模型',
+        description: '由已登录的 DtyDsh Server 提供，可与上方自行配置的本地模型一起使用。',
         loading: '正在读取远端模型…',
-        signedOut: '登录 OwnDsh 后，远端模型会显示在这里。本地模型仍可单独配置。',
+        signedOut: '登录 DtyDsh 后，远端模型会显示在这里。本地模型仍可单独配置。',
         empty: '当前 Server 没有分配远端模型。本地模型仍可单独配置。',
-        unavailable: '暂时无法读取 OwnDsh 远端模型。本地模型不受影响。',
+        unavailable: '暂时无法读取 DtyDsh 远端模型。本地模型不受影响。',
         defaultModel: '默认'
       },
       en: {
-        title: 'OwnDsh remote models',
-        description: 'Provided by the signed-in OwnDsh Server, and available together with the local models configured above.',
+        title: 'DtyDsh remote models',
+        description: 'Provided by the signed-in DtyDsh Server, and available together with the local models configured above.',
         loading: 'Loading remote models…',
-        signedOut: 'Remote models appear here after you sign in to OwnDsh. Local models can still be configured separately.',
+        signedOut: 'Remote models appear here after you sign in to DtyDsh. Local models can still be configured separately.',
         empty: 'This server has not assigned any remote models. Local models can still be configured separately.',
-        unavailable: 'OwnDsh remote models could not be read. Local models are unaffected.',
+        unavailable: 'DtyDsh remote models could not be read. Local models are unaffected.',
         defaultModel: 'Default'
       },
       ja: {
-        title: 'OwnDsh リモートモデル',
-        description: 'サインイン中の OwnDsh Server が提供します。上で設定したローカルモデルと併用できます。',
+        title: 'DtyDsh リモートモデル',
+        description: 'サインイン中の DtyDsh Server が提供します。上で設定したローカルモデルと併用できます。',
         loading: 'リモートモデルを読み込んでいます…',
-        signedOut: 'OwnDsh にサインインすると、リモートモデルがここに表示されます。ローカルモデルは個別に設定できます。',
+        signedOut: 'DtyDsh にサインインすると、リモートモデルがここに表示されます。ローカルモデルは個別に設定できます。',
         empty: 'この Server にはリモートモデルが割り当てられていません。ローカルモデルは個別に設定できます。',
-        unavailable: 'OwnDsh のリモートモデルを読み取れません。ローカルモデルには影響しません。',
+        unavailable: 'DtyDsh のリモートモデルを読み取れません。ローカルモデルには影響しません。',
         defaultModel: 'デフォルト'
       },
       es: {
-        title: 'Modelos remotos de OwnDsh',
-        description: 'Los proporciona el servidor OwnDsh con sesión iniciada y se usan junto con los modelos locales configurados arriba.',
+        title: 'Modelos remotos de DtyDsh',
+        description: 'Los proporciona el servidor DtyDsh con sesión iniciada y se usan junto con los modelos locales configurados arriba.',
         loading: 'Cargando modelos remotos…',
-        signedOut: 'Los modelos remotos aparecen aquí después de iniciar sesión en OwnDsh. Los modelos locales se pueden configurar aparte.',
+        signedOut: 'Los modelos remotos aparecen aquí después de iniciar sesión en DtyDsh. Los modelos locales se pueden configurar aparte.',
         empty: 'Este servidor no ha asignado modelos remotos. Los modelos locales se pueden configurar aparte.',
-        unavailable: 'No se pudieron leer los modelos remotos de OwnDsh. Los modelos locales no se ven afectados.',
+        unavailable: 'No se pudieron leer los modelos remotos de DtyDsh. Los modelos locales no se ven afectados.',
         defaultModel: 'Predeterminado'
       },
       fr: {
-        title: 'Modèles distants OwnDsh',
-        description: 'Fournis par le serveur OwnDsh connecté, et utilisables avec les modèles locaux configurés ci-dessus.',
+        title: 'Modèles distants DtyDsh',
+        description: 'Fournis par le serveur DtyDsh connecté, et utilisables avec les modèles locaux configurés ci-dessus.',
         loading: 'Chargement des modèles distants…',
-        signedOut: 'Les modèles distants apparaissent ici après la connexion à OwnDsh. Les modèles locaux restent configurables séparément.',
+        signedOut: 'Les modèles distants apparaissent ici après la connexion à DtyDsh. Les modèles locaux restent configurables séparément.',
         empty: 'Ce serveur n’a attribué aucun modèle distant. Les modèles locaux restent configurables séparément.',
-        unavailable: 'Impossible de lire les modèles distants OwnDsh. Les modèles locaux ne sont pas affectés.',
+        unavailable: 'Impossible de lire les modèles distants DtyDsh. Les modèles locaux ne sont pas affectés.',
         defaultModel: 'Par défaut'
       },
       de: {
-        title: 'OwnDsh-Remotemodelle',
-        description: 'Bereitgestellt vom angemeldeten OwnDsh-Server und zusammen mit den oben konfigurierten lokalen Modellen nutzbar.',
+        title: 'DtyDsh-Remotemodelle',
+        description: 'Bereitgestellt vom angemeldeten DtyDsh-Server und zusammen mit den oben konfigurierten lokalen Modellen nutzbar.',
         loading: 'Remotemodelle werden gelesen…',
-        signedOut: 'Remotemodelle erscheinen hier nach der Anmeldung bei OwnDsh. Lokale Modelle bleiben separat konfigurierbar.',
+        signedOut: 'Remotemodelle erscheinen hier nach der Anmeldung bei DtyDsh. Lokale Modelle bleiben separat konfigurierbar.',
         empty: 'Dieser Server hat keine Remotemodelle zugewiesen. Lokale Modelle bleiben separat konfigurierbar.',
-        unavailable: 'OwnDsh-Remotemodelle konnten nicht gelesen werden. Lokale Modelle bleiben unberührt.',
+        unavailable: 'DtyDsh-Remotemodelle konnten nicht gelesen werden. Lokale Modelle bleiben unberührt.',
         defaultModel: 'Standard'
       },
       ru: {
-        title: 'Удалённые модели OwnDsh',
-        description: 'Их предоставляет сервер OwnDsh после входа. Их можно использовать вместе с локальными моделями выше.',
+        title: 'Удалённые модели DtyDsh',
+        description: 'Их предоставляет сервер DtyDsh после входа. Их можно использовать вместе с локальными моделями выше.',
         loading: 'Чтение удалённых моделей…',
-        signedOut: 'Удалённые модели появятся здесь после входа в OwnDsh. Локальные модели можно настроить отдельно.',
+        signedOut: 'Удалённые модели появятся здесь после входа в DtyDsh. Локальные модели можно настроить отдельно.',
         empty: 'Этот сервер не назначил удалённые модели. Локальные модели можно настроить отдельно.',
-        unavailable: 'Не удалось прочитать удалённые модели OwnDsh. Локальные модели не затронуты.',
+        unavailable: 'Не удалось прочитать удалённые модели DtyDsh. Локальные модели не затронуты.',
         defaultModel: 'По умолчанию'
       },
       pt: {
-        title: 'Modelos remotos do OwnDsh',
-        description: 'Fornecidos pelo servidor OwnDsh com sessão iniciada e usados junto com os modelos locais configurados acima.',
+        title: 'Modelos remotos do DtyDsh',
+        description: 'Fornecidos pelo servidor DtyDsh com sessão iniciada e usados junto com os modelos locais configurados acima.',
         loading: 'Lendo modelos remotos…',
-        signedOut: 'Os modelos remotos aparecem aqui depois do login no OwnDsh. Os modelos locais continuam configuráveis à parte.',
+        signedOut: 'Os modelos remotos aparecem aqui depois do login no DtyDsh. Os modelos locais continuam configuráveis à parte.',
         empty: 'Este servidor não atribuiu modelos remotos. Os modelos locais continuam configuráveis à parte.',
-        unavailable: 'Não foi possível ler os modelos remotos do OwnDsh. Os modelos locais não são afetados.',
+        unavailable: 'Não foi possível ler os modelos remotos do DtyDsh. Os modelos locais não são afetados.',
         defaultModel: 'Padrão'
       }
     }
@@ -570,7 +570,7 @@ window.__ModuleLoader__.load({
         style.textContent = `${templateControlsCss}
           [data-dsh-sidebar-brand-identity] { display:none !important; }
           /* The workbench switcher is z-index 30 so its menu clears the sidebar.
-             Shell overlays, including the OwnDsh access gate, must cover that row. */
+             Shell overlays, including the DtyDsh access gate, must cover that row. */
           [data-shell-overlay] { z-index:40 !important; }
           /* The wordmark row keeps its height after the mark is hidden. Collapse
              that row so New Session moves up into the vacated space. The Windows

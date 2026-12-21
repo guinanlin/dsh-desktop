@@ -180,7 +180,7 @@ it('keeps rejected and returned external diagnostics verbatim after switching la
   } finally { await view.dispose() }
 })
 
-it('lists OwnDsh remote models in the model settings footer and keeps local setup available', async () => {
+it('lists DtyDsh remote models in the model settings footer and keeps local setup available', async () => {
   const source = await readFile(resolve('packages/dsh-desktop-client-ui/client.js'), 'utf8')
   let definition
   const dictionaries = new Map()
@@ -227,7 +227,7 @@ it('lists OwnDsh remote models in the model settings footer and keeps local setu
   const root = createRoot(container)
   await act(async () => { root.render(React.createElement(registration.component, registration.config.inject())) })
   expect(fetch).toHaveBeenCalledWith('/enterprise/api/v1/local/bootstrap', expect.objectContaining({ cache: 'no-store' }))
-  expect(container.querySelector('h3').textContent).toBe('OwnDsh 远端模型')
+  expect(container.querySelector('h3').textContent).toBe('DtyDsh 远端模型')
   expect(container.querySelector('p').textContent).toContain('自行配置的本地模型')
   const names = [...container.querySelectorAll('[data-model-name]')].map(node => node.textContent)
   expect(names[0]).toBe('DeepSeek V3（企业默认）')
@@ -238,7 +238,7 @@ it('lists OwnDsh remote models in the model settings footer and keeps local setu
   container.remove()
 })
 
-it('explains that local models stay available when OwnDsh has no remote catalog', async () => {
+it('explains that local models stay available when DtyDsh has no remote catalog', async () => {
   const source = await readFile(resolve('packages/dsh-desktop-client-ui/client.js'), 'utf8')
   let definition
   const dictionaries = new Map()
