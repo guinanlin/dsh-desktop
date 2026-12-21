@@ -1,11 +1,8 @@
-import { mkdir, open, rename, unlink, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
-import { randomUUID } from 'node:crypto'
+import { open } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 
-const DEFAULT_CATALOG_URL = 'https://market.dshdesktop.com/index.json'
+const DEFAULT_CATALOG_PATH = fileURLToPath(new URL('./snapshots/index.json', import.meta.url))
 const MAX_CATALOG_BYTES = 2 * 1024 * 1024
-const FETCH_TIMEOUT_MS = 30_000
-const CACHE_MAX_AGE_MS = 15 * 60 * 1000
 
 export class CatalogError extends Error {
   constructor(message, status = 502) { super(message); this.status = status }
@@ -65,91 +62,35 @@ export function validatePublishedCatalog(value) {
   return structuredClone(value)
 }
 
-/** cachePath is optional; cachedOnly reads snapshots without starting or awaiting network work. */
-export function createCatalogReader({ fetch: fetchCatalog = globalThis.fetch, url = DEFAULT_CATALOG_URL, now = Date.now, cachePath, onWarning } = {}) {
-  let cached
-  let fetchedAt = 0
-  let pending
-
-  const warn = (stage, error) => onWarning?.(new Error(`Workbench catalog ${stage}: ${error instanceof Error ? error.message : String(error)}`))
-
-  const readSnapshot = async () => {
-    if (!cachePath) return undefined
-    let handle
-    try {
-      handle = await open(cachePath, 'r')
-      // Bound the actual read as well as stat, even if the file changes in place.
-      if ((await handle.stat()).size > MAX_CATALOG_BYTES + 4096) fail('Workbench catalog cache is too large.')
-      const bytes = Buffer.alloc(MAX_CATALOG_BYTES + 4097)
-      let bytesRead = 0
-      while (bytesRead < bytes.length) {
-        const chunk = await handle.read(bytes, bytesRead, bytes.length - bytesRead, bytesRead)
-        if (chunk.bytesRead === 0) break
-        bytesRead += chunk.bytesRead
-      }
-      if (bytesRead > MAX_CATALOG_BYTES + 4096) fail('Workbench catalog cache is too large.')
-      const snapshot = JSON.parse(bytes.subarray(0, bytesRead).toString('utf8'))
-      if (!object(snapshot) || snapshot.schemaVersion !== 1 || snapshot.url !== url
-        || !Number.isFinite(snapshot.fetchedAt) || snapshot.fetchedAt < 0) fail('Invalid workbench catalog cache.')
-      if (Buffer.byteLength(JSON.stringify(snapshot.catalog)) > MAX_CATALOG_BYTES) fail('Workbench catalog cache is too large.')
-      return validatePublishedCatalog(snapshot.catalog)
-    } catch (error) {
-      if (error?.code !== 'ENOENT') warn('cache read failed', error)
-      return undefined
-    } finally { if (handle) await handle.close().catch(error => warn('cache close failed', error)) }
-  }
-
-  const writeSnapshot = async () => {
-    if (!cachePath) return
-    const temporary = `${cachePath}.${randomUUID()}.tmp`
-    try {
-      await mkdir(dirname(cachePath), { recursive: true })
-      await writeFile(temporary,
-        JSON.stringify({ schemaVersion: 1, url, fetchedAt, catalog: cached }), { flag: 'wx', mode: 0o600 })
-      await rename(temporary, cachePath)
-    } catch (error) {
-      warn('cache write failed', error)
-    } finally {
-      await unlink(temporary).catch(error => { if (error?.code !== 'ENOENT') warn('cache cleanup failed', error) })
+async function readCatalogFile(catalogPath) {
+  let handle
+  try {
+    handle = await open(catalogPath, 'r')
+    if ((await handle.stat()).size > MAX_CATALOG_BYTES) fail('Workbench catalog is too large.')
+    const bytes = Buffer.alloc(MAX_CATALOG_BYTES + 1)
+    let bytesRead = 0
+    while (bytesRead < bytes.length) {
+      const chunk = await handle.read(bytes, bytesRead, bytes.length - bytesRead, bytesRead)
+      if (chunk.bytesRead === 0) break
+      bytesRead += chunk.bytesRead
     }
-  }
+    if (bytesRead > MAX_CATALOG_BYTES) fail('Workbench catalog is too large.')
+    let value
+    try { value = JSON.parse(bytes.subarray(0, bytesRead).toString('utf8')) }
+    catch { fail('Workbench catalog file is invalid JSON.') }
+    return validatePublishedCatalog(value)
+  } catch (error) {
+    if (error instanceof CatalogError) throw error
+    if (error?.code === 'ENOENT') throw new CatalogError('Workbench catalog file is missing.')
+    throw new CatalogError(error instanceof Error ? error.message : 'Could not read the workbench catalog.')
+  } finally { if (handle) await handle.close() }
+}
 
-  const fetchFresh = async () => {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(new Error('Workbench catalog request timed out.')), FETCH_TIMEOUT_MS)
-    try {
-      const response = await fetchCatalog(url, { headers: { accept: 'application/json' }, signal: controller.signal })
-      if (!response.ok) throw new CatalogError(`Workbench catalog returned HTTP ${response.status}.`)
-      const length = Number(response.headers.get('content-length'))
-      if (Number.isFinite(length) && length > MAX_CATALOG_BYTES) throw new CatalogError('Workbench catalog is too large.')
-      const bytes = new Uint8Array(await response.arrayBuffer())
-      if (bytes.byteLength > MAX_CATALOG_BYTES) throw new CatalogError('Workbench catalog is too large.')
-      let value
-      try { value = JSON.parse(new TextDecoder().decode(bytes)) } catch { fail('Workbench catalog returned invalid JSON.') }
-      cached = validatePublishedCatalog(value)
-      fetchedAt = now()
-      await writeSnapshot()
-      return { catalog: structuredClone(cached), stale: false }
-    } finally { clearTimeout(timeout) }
-  }
-
-  return async function readCatalog({ force = false, cachedOnly = false } = {}) {
-    if (cachedOnly) {
-      // Do not seed fresh-memory state from disk or join an in-flight refresh.
-      // Prefer a network result that arrived while the disk read was pending.
-      const snapshot = cached || await readSnapshot()
-      const catalog = cached || snapshot
-      return { catalog: catalog ? structuredClone(catalog) : null, stale: Boolean(catalog) }
-    }
-    if (!force && cached && now() - fetchedAt < CACHE_MAX_AGE_MS) return { catalog: structuredClone(cached), stale: false }
-    if (!pending) pending = fetchFresh().catch(async error => {
-      warn('fetch failed', error)
-      const fallback = cached || await readSnapshot()
-      if (fallback) return { catalog: structuredClone(fallback), stale: true }
-      throw error
-    }).finally(() => { pending = undefined })
-    return pending
+/** Reads the bundled catalog file. Query flags stay accepted so existing clients keep working. */
+export function createCatalogReader({ catalogPath = DEFAULT_CATALOG_PATH } = {}) {
+  return async function readCatalog() {
+    return { catalog: await readCatalogFile(catalogPath), stale: false }
   }
 }
 
-export { DEFAULT_CATALOG_URL }
+export { DEFAULT_CATALOG_PATH }

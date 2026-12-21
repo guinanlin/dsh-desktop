@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createStateStore, emptyState, MAX_STATE_BYTES } from '../packages/dsh-desktop-workbenches/state.mjs'
 import { apply, authorizedStateMigrations, catalogReadOptions } from '../packages/dsh-desktop-workbenches/index.js'
+import { DEFAULT_CATALOG_PATH, validatePublishedCatalog } from '../packages/dsh-desktop-workbenches/catalog.mjs'
 
 const roots = []
 afterEach(async () => { await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true }))) })
@@ -242,7 +243,10 @@ describe('desktop workbench state', () => {
     expect((await catalogRoute.fetch(new Request('http://localhost' + catalogRoute.path + '?force=true'))).status).toBe(400)
     const cachedResponse = await catalogRoute.fetch(new Request('http://localhost' + catalogRoute.path + '?cache=1'))
     expect(cachedResponse.status).toBe(200)
-    expect(await cachedResponse.json()).toEqual({ catalog: null, stale: false })
+    expect(await cachedResponse.json()).toEqual({
+      catalog: validatePublishedCatalog(JSON.parse(await readFile(DEFAULT_CATALOG_PATH, 'utf8'))),
+      stale: false
+    })
     expect((await catalogRoute.fetch(new Request('http://localhost' + catalogRoute.path + '?cache=1&force=1'))).status).toBe(400)
     expect(await (await readRoute.fetch(new Request('http://localhost' + readRoute.path))).json()).toEqual({ revision: 0, state: emptyState() })
     const post = (body) => writeRoute.fetch(new Request('http://localhost' + writeRoute.path, { method: 'POST', body }))
