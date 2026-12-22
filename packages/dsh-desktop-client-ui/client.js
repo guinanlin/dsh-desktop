@@ -372,7 +372,13 @@ window.__ModuleLoader__.load({
             headers: { accept: 'application/json', 'content-type': 'application/json' },
             body: '{}'
           })
-          if (!response.ok) throw new Error('refresh failed')
+          const payload = await response.json()
+          const status = payload && typeof payload === 'object' ? payload.data : undefined
+          // Host /refresh returns HTTP 200 even when the Server reload failed.
+          // DtyDsh settings treats status.errorCode as failure; keep the same rule here.
+          if (!response.ok || (status && typeof status === 'object' && typeof status.errorCode === 'string' && status.errorCode !== '')) {
+            throw new Error('refresh failed')
+          }
           await loadBootstrap()
         } catch {
           if (!alive.current) return
