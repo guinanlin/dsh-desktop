@@ -242,7 +242,10 @@ window.__ModuleLoader__.load({
         signedOut: '登录 DtyDsh 后，远端模型会显示在这里。本地模型仍可单独配置。',
         empty: '当前 Server 没有分配远端模型。本地模型仍可单独配置。',
         unavailable: '暂时无法读取 DtyDsh 远端模型。本地模型不受影响。',
-        defaultModel: '默认'
+        defaultModel: '默认',
+        refresh: '刷新',
+        refreshing: '刷新中',
+        refreshFailed: '刷新失败，请重试'
       },
       en: {
         title: 'DtyDsh remote models',
@@ -251,7 +254,10 @@ window.__ModuleLoader__.load({
         signedOut: 'Remote models appear here after you sign in to DtyDsh. Local models can still be configured separately.',
         empty: 'This server has not assigned any remote models. Local models can still be configured separately.',
         unavailable: 'DtyDsh remote models could not be read. Local models are unaffected.',
-        defaultModel: 'Default'
+        defaultModel: 'Default',
+        refresh: 'Refresh',
+        refreshing: 'Refreshing',
+        refreshFailed: 'Refresh failed. Try again.'
       },
       ja: {
         title: 'DtyDsh リモートモデル',
@@ -260,7 +266,10 @@ window.__ModuleLoader__.load({
         signedOut: 'DtyDsh にサインインすると、リモートモデルがここに表示されます。ローカルモデルは個別に設定できます。',
         empty: 'この Server にはリモートモデルが割り当てられていません。ローカルモデルは個別に設定できます。',
         unavailable: 'DtyDsh のリモートモデルを読み取れません。ローカルモデルには影響しません。',
-        defaultModel: 'デフォルト'
+        defaultModel: 'デフォルト',
+        refresh: '更新',
+        refreshing: '更新中',
+        refreshFailed: '更新に失敗しました。再試行してください。'
       },
       es: {
         title: 'Modelos remotos de DtyDsh',
@@ -269,7 +278,10 @@ window.__ModuleLoader__.load({
         signedOut: 'Los modelos remotos aparecen aquí después de iniciar sesión en DtyDsh. Los modelos locales se pueden configurar aparte.',
         empty: 'Este servidor no ha asignado modelos remotos. Los modelos locales se pueden configurar aparte.',
         unavailable: 'No se pudieron leer los modelos remotos de DtyDsh. Los modelos locales no se ven afectados.',
-        defaultModel: 'Predeterminado'
+        defaultModel: 'Predeterminado',
+        refresh: 'Actualizar',
+        refreshing: 'Actualizando',
+        refreshFailed: 'No se pudo actualizar. Inténtalo de nuevo.'
       },
       fr: {
         title: 'Modèles distants DtyDsh',
@@ -278,7 +290,10 @@ window.__ModuleLoader__.load({
         signedOut: 'Les modèles distants apparaissent ici après la connexion à DtyDsh. Les modèles locaux restent configurables séparément.',
         empty: 'Ce serveur n’a attribué aucun modèle distant. Les modèles locaux restent configurables séparément.',
         unavailable: 'Impossible de lire les modèles distants DtyDsh. Les modèles locaux ne sont pas affectés.',
-        defaultModel: 'Par défaut'
+        defaultModel: 'Par défaut',
+        refresh: 'Actualiser',
+        refreshing: 'Actualisation',
+        refreshFailed: 'Échec de l’actualisation. Réessayez.'
       },
       de: {
         title: 'DtyDsh-Remotemodelle',
@@ -287,7 +302,10 @@ window.__ModuleLoader__.load({
         signedOut: 'Remotemodelle erscheinen hier nach der Anmeldung bei DtyDsh. Lokale Modelle bleiben separat konfigurierbar.',
         empty: 'Dieser Server hat keine Remotemodelle zugewiesen. Lokale Modelle bleiben separat konfigurierbar.',
         unavailable: 'DtyDsh-Remotemodelle konnten nicht gelesen werden. Lokale Modelle bleiben unberührt.',
-        defaultModel: 'Standard'
+        defaultModel: 'Standard',
+        refresh: 'Aktualisieren',
+        refreshing: 'Aktualisierung',
+        refreshFailed: 'Aktualisierung fehlgeschlagen. Bitte erneut versuchen.'
       },
       ru: {
         title: 'Удалённые модели DtyDsh',
@@ -296,7 +314,10 @@ window.__ModuleLoader__.load({
         signedOut: 'Удалённые модели появятся здесь после входа в DtyDsh. Локальные модели можно настроить отдельно.',
         empty: 'Этот сервер не назначил удалённые модели. Локальные модели можно настроить отдельно.',
         unavailable: 'Не удалось прочитать удалённые модели DtyDsh. Локальные модели не затронуты.',
-        defaultModel: 'По умолчанию'
+        defaultModel: 'По умолчанию',
+        refresh: 'Обновить',
+        refreshing: 'Обновление',
+        refreshFailed: 'Не удалось обновить. Повторите попытку.'
       },
       pt: {
         title: 'Modelos remotos do DtyDsh',
@@ -305,7 +326,10 @@ window.__ModuleLoader__.load({
         signedOut: 'Os modelos remotos aparecem aqui depois do login no DtyDsh. Os modelos locais continuam configuráveis à parte.',
         empty: 'Este servidor não atribuiu modelos remotos. Os modelos locais continuam configuráveis à parte.',
         unavailable: 'Não foi possível ler os modelos remotos do DtyDsh. Os modelos locais não são afetados.',
-        defaultModel: 'Padrão'
+        defaultModel: 'Padrão',
+        refresh: 'Atualizar',
+        refreshing: 'Atualizando',
+        refreshFailed: 'Falha ao atualizar. Tente novamente.'
       }
     }
     function remoteModelsOf(payload) {
@@ -323,33 +347,70 @@ window.__ModuleLoader__.load({
     }
     function OwnDshRemoteModels({ t }) {
       const [view, setView] = React.useState({ kind: 'loading' })
-      React.useEffect(() => {
-        let alive = true
-        const load = async () => {
-          try {
-            const response = await fetch('/enterprise/api/v1/local/bootstrap', {
-              cache: 'no-store',
-              headers: { accept: 'application/json' }
-            })
-            const payload = await response.json()
-            if (!alive) return
-            const models = response.ok ? remoteModelsOf(payload) : undefined
-            setView(models === undefined ? { kind: 'signed-out' } : { kind: 'ready', models })
-          } catch {
-            if (alive) setView({ kind: 'unavailable' })
+      const [refreshing, setRefreshing] = React.useState(false)
+      const [refreshFailed, setRefreshFailed] = React.useState(false)
+      const alive = React.useRef(true)
+      const loadBootstrap = async () => {
+        const response = await fetch('/enterprise/api/v1/local/bootstrap', {
+          cache: 'no-store',
+          headers: { accept: 'application/json' }
+        })
+        const payload = await response.json()
+        if (!alive.current) return
+        const models = response.ok ? remoteModelsOf(payload) : undefined
+        setView(models === undefined ? { kind: 'signed-out' } : { kind: 'ready', models })
+      }
+      const refreshFromServer = async () => {
+        setRefreshing(true)
+        setRefreshFailed(false)
+        try {
+          // The models footer only reads the Host bootstrap snapshot. New
+          // Server models appear after POST /refresh reloads that snapshot.
+          const response = await fetch('/enterprise/api/v1/local/refresh', {
+            method: 'POST',
+            cache: 'no-store',
+            headers: { accept: 'application/json', 'content-type': 'application/json' },
+            body: '{}'
+          })
+          const payload = await response.json()
+          const status = payload && typeof payload === 'object' ? payload.data : undefined
+          // Host /refresh returns HTTP 200 even when the Server reload failed.
+          // DtyDsh settings treats status.errorCode as failure; keep the same rule here.
+          if (!response.ok || (status && typeof status === 'object' && typeof status.errorCode === 'string' && status.errorCode !== '')) {
+            throw new Error('refresh failed')
           }
+          await loadBootstrap()
+        } catch {
+          if (!alive.current) return
+          setRefreshFailed(true)
+          try { await loadBootstrap() } catch { setView({ kind: 'unavailable' }) }
+        } finally {
+          if (alive.current) setRefreshing(false)
         }
-        void load()
-        const timer = setInterval(() => { void load() }, 8000)
-        return () => { alive = false; clearInterval(timer) }
+      }
+      React.useEffect(() => {
+        alive.current = true
+        void refreshFromServer()
+        const timer = setInterval(() => { void loadBootstrap().catch(() => { if (alive.current) setView({ kind: 'unavailable' }) }) }, 8000)
+        return () => { alive.current = false; clearInterval(timer) }
       }, [])
       const status = view.kind === 'loading' ? t('loading')
         : view.kind === 'unavailable' ? t('unavailable')
           : view.kind === 'signed-out' ? t('signedOut')
             : view.models.length === 0 ? t('empty') : undefined
-      return React.createElement('section', { 'data-owndsh-remote-models': true, 'aria-busy': view.kind === 'loading' },
-        React.createElement('h3', null, t('title')),
-        React.createElement('p', null, t('description')),
+      return React.createElement('section', { 'data-owndsh-remote-models': true, 'aria-busy': view.kind === 'loading' || refreshing },
+        React.createElement('div', { 'data-remote-models-header': true },
+          React.createElement('div', null,
+            React.createElement('h3', null, t('title')),
+            React.createElement('p', null, t('description'))),
+          React.createElement('button', {
+            type: 'button',
+            'data-remote-models-refresh': true,
+            disabled: refreshing,
+            'aria-busy': refreshing,
+            onClick: () => { void refreshFromServer() }
+          }, refreshing ? t('refreshing') : t('refresh'))),
+        refreshFailed ? React.createElement('p', { role: 'alert' }, t('refreshFailed')) : null,
         status ? React.createElement('p', { role: 'status' }, status) : React.createElement('ul', null,
           view.models.map(model => React.createElement('li', { key: model.alias },
             React.createElement('span', { 'data-model-name': true }, model.name),
@@ -603,9 +664,26 @@ window.__ModuleLoader__.load({
             margin-top:28px; padding-top:20px;
             border-top:1px solid var(--dsw-alias-border-l2);
           }
+          [data-owndsh-remote-models] [data-remote-models-header] {
+            display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+          }
           [data-owndsh-remote-models] h3 { margin:0 0 6px; font-size:16px; line-height:24px; font-weight:600; }
           [data-owndsh-remote-models] p { margin:0; color:var(--dsw-alias-label-secondary); font-size:13px; line-height:20px; }
-          [data-owndsh-remote-models] [role=status] { margin-top:12px; }
+          [data-owndsh-remote-models] [role=status],
+          [data-owndsh-remote-models] [role=alert] { margin-top:12px; }
+          [data-owndsh-remote-models] [role=alert] { color:var(--dsw-alias-status-error); }
+          [data-owndsh-remote-models] [data-remote-models-refresh] {
+            flex:none; min-height:32px; padding:0 12px; border:1px solid var(--dsw-alias-border-l2);
+            border-radius:8px; background:var(--dsw-alias-bg-module-platform);
+            color:var(--dsw-alias-label-primary); font-size:13px; line-height:20px; cursor:pointer;
+          }
+          [data-owndsh-remote-models] [data-remote-models-refresh]:hover:not(:disabled) {
+            background:var(--dsw-alias-interactive-bg-hover);
+          }
+          [data-owndsh-remote-models] [data-remote-models-refresh]:focus-visible {
+            outline:2px solid var(--dsw-alias-state-business-primary); outline-offset:1px;
+          }
+          [data-owndsh-remote-models] [data-remote-models-refresh]:disabled { cursor:default; opacity:.7; }
           [data-owndsh-remote-models] ul { display:grid; gap:8px; margin:14px 0 0; padding:0; list-style:none; }
           [data-owndsh-remote-models] li {
             display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;

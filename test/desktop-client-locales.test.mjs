@@ -226,8 +226,10 @@ it('lists DtyDsh remote models in the model settings footer and keeps local setu
   document.body.append(container)
   const root = createRoot(container)
   await act(async () => { root.render(React.createElement(registration.component, registration.config.inject())) })
+  expect(fetch).toHaveBeenCalledWith('/enterprise/api/v1/local/refresh', expect.objectContaining({ method: 'POST', body: '{}' }))
   expect(fetch).toHaveBeenCalledWith('/enterprise/api/v1/local/bootstrap', expect.objectContaining({ cache: 'no-store' }))
   expect(container.querySelector('h3').textContent).toBe('DtyDsh 远端模型')
+  expect(container.querySelector('[data-remote-models-refresh]').textContent).toBe('刷新')
   expect(container.querySelector('p').textContent).toContain('自行配置的本地模型')
   const names = [...container.querySelectorAll('[data-model-name]')].map(node => node.textContent)
   expect(names[0]).toBe('DeepSeek V3（企业默认）')
@@ -276,6 +278,194 @@ it('explains that local models stay available when DtyDsh has no remote catalog'
   await act(async () => { root.render(React.createElement(registration.component, registration.config.inject())) })
   expect(container.querySelector('[role=status]').textContent).toContain('本地模型仍可单独配置')
   expect(container.querySelector('[data-model-name]')).toBeNull()
+  await act(async () => { root.unmount() })
+  container.remove()
+})
+
+it('reloads DtyDsh remote models after the settings refresh action', async () => {
+  const source = await readFile(resolve('packages/dsh-desktop-client-ui/client.js'), 'utf8')
+  let definition
+  const dictionaries = new Map()
+  let registration
+  let refreshCount = 0
+  const catalog = [
+    { alias: 'ctyun-deepseek-v4.1-flash-new-c2124523868552822785', name: 'ctyun-deepseek-v4.1-flash-new-c2124523868552822785', apiProtocol: 'openai-completions', isDefault: true }
+  ]
+  const fetch = vi.fn(async (url) => {
+    if (String(url).endsWith('/refresh')) {
+      refreshCount += 1
+      if (refreshCount >= 2) {
+        catalog.push({ alias: 'ctyun-deepseek-v4.2', name: 'DeepSeek V4.2', apiProtocol: 'openai-completions', isDefault: false })
+      }
+      return { ok: true, json: async () => ({ data: { state: 'READY' } }) }
+    }
+    return { ok: true, json: async () => ({ data: { models: catalog.map(model => ({ ...model })) } }) }
+  })
+  vm.runInNewContext(source, {
+    document,
+    fetch,
+    setInterval,
+    clearInterval,
+    window: { __ModuleLoader__: { load: value => { definition = value } } },
+    Error
+  })
+  const plugin = definition.factory(id => {
+    if (id === 'react') return React
+    if (id === '@deepseek-ai/dsh-client-ui-primitives/client') return {}
+    throw new Error(id)
+  })
+  plugin.apply({
+    effect: setup => setup(),
+    locale: {
+      register: (ns, messages) => { dictionaries.set(ns, messages); return () => {} },
+      bind: ns => key => dictionaries.get(ns)?.zh?.[key] ?? key
+    },
+    slots: {
+      inject: (_name, callback) => callback(),
+      register: (config, component) => {
+        if (config.id === 'owndsh-remote-models') registration = { config, component }
+        return () => {}
+      }
+    }
+  })
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  await act(async () => { root.render(React.createElement(registration.component, registration.config.inject())) })
+  expect([...container.querySelectorAll('[data-model-name]')].map(node => node.textContent)).toEqual([
+    'ctyun-deepseek-v4.1-flash-new-c2124523868552822785'
+  ])
+  await act(async () => { container.querySelector('[data-remote-models-refresh]').click() })
+  expect(refreshCount).toBe(2)
+  expect([...container.querySelectorAll('[data-model-name]')].map(node => node.textContent)).toEqual([
+    'ctyun-deepseek-v4.1-flash-new-c2124523868552822785',
+    'DeepSeek V4.2'
+  ])
+  await act(async () => { root.unmount() })
+  container.remove()
+})
+
+it('reports a failed refresh when Host returns an enterprise error status', async () => {
+  const source = await readFile(resolve('packages/dsh-desktop-client-ui/client.js'), 'utf8')
+  let definition
+  const dictionaries = new Map()
+  let registration
+  let refreshCount = 0
+  const fetch = vi.fn(async (url) => {
+    if (String(url).endsWith('/refresh')) {
+      refreshCount += 1
+      return {
+        ok: true,
+        json: async () => ({
+          data: refreshCount === 1
+            ? { state: 'READY' }
+            : { state: 'REFRESHING', errorCode: 'ENT_PLATFORM_UNAVAILABLE' }
+        })
+      }
+    }
+    return {
+      ok: true,
+      json: async () => ({
+        data: {
+          models: [{ alias: 'enterprise/default', name: 'DeepSeek V3（企业默认）', apiProtocol: 'anthropic-messages', isDefault: true }]
+        }
+      })
+    }
+  })
+  vm.runInNewContext(source, {
+    document,
+    fetch,
+    setInterval,
+    clearInterval,
+    window: { __ModuleLoader__: { load: value => { definition = value } } },
+    Error
+  })
+  const plugin = definition.factory(id => {
+    if (id === 'react') return React
+    if (id === '@deepseek-ai/dsh-client-ui-primitives/client') return {}
+    throw new Error(id)
+  })
+  plugin.apply({
+    effect: setup => setup(),
+    locale: {
+      register: (ns, messages) => { dictionaries.set(ns, messages); return () => {} },
+      bind: ns => key => dictionaries.get(ns)?.zh?.[key] ?? key
+    },
+    slots: {
+      inject: (_name, callback) => callback(),
+      register: (config, component) => {
+        if (config.id === 'owndsh-remote-models') registration = { config, component }
+        return () => {}
+      }
+    }
+  })
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  await act(async () => { root.render(React.createElement(registration.component, registration.config.inject())) })
+  expect(container.querySelector('[data-model-name]').textContent).toBe('DeepSeek V3（企业默认）')
+  await act(async () => { container.querySelector('[data-remote-models-refresh]').click() })
+  expect(container.querySelector('[role=alert]').textContent).toBe('刷新失败，请重试')
+  expect(container.querySelector('[data-model-name]').textContent).toBe('DeepSeek V3（企业默认）')
+  await act(async () => { root.unmount() })
+  container.remove()
+})
+
+it('keeps the current remote model list and reports a failed refresh', async () => {
+  const source = await readFile(resolve('packages/dsh-desktop-client-ui/client.js'), 'utf8')
+  let definition
+  const dictionaries = new Map()
+  let registration
+  let refreshCount = 0
+  const fetch = vi.fn(async (url) => {
+    if (String(url).endsWith('/refresh')) {
+      refreshCount += 1
+      return { ok: refreshCount === 1, json: async () => ({ data: { state: 'READY' } }) }
+    }
+    return {
+      ok: true,
+      json: async () => ({
+        data: {
+          models: [{ alias: 'enterprise/default', name: 'DeepSeek V3（企业默认）', apiProtocol: 'anthropic-messages', isDefault: true }]
+        }
+      })
+    }
+  })
+  vm.runInNewContext(source, {
+    document,
+    fetch,
+    setInterval,
+    clearInterval,
+    window: { __ModuleLoader__: { load: value => { definition = value } } },
+    Error
+  })
+  const plugin = definition.factory(id => {
+    if (id === 'react') return React
+    if (id === '@deepseek-ai/dsh-client-ui-primitives/client') return {}
+    throw new Error(id)
+  })
+  plugin.apply({
+    effect: setup => setup(),
+    locale: {
+      register: (ns, messages) => { dictionaries.set(ns, messages); return () => {} },
+      bind: ns => key => dictionaries.get(ns)?.zh?.[key] ?? key
+    },
+    slots: {
+      inject: (_name, callback) => callback(),
+      register: (config, component) => {
+        if (config.id === 'owndsh-remote-models') registration = { config, component }
+        return () => {}
+      }
+    }
+  })
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  await act(async () => { root.render(React.createElement(registration.component, registration.config.inject())) })
+  expect(container.querySelector('[data-model-name]').textContent).toBe('DeepSeek V3（企业默认）')
+  await act(async () => { container.querySelector('[data-remote-models-refresh]').click() })
+  expect(container.querySelector('[role=alert]').textContent).toBe('刷新失败，请重试')
+  expect(container.querySelector('[data-model-name]').textContent).toBe('DeepSeek V3（企业默认）')
   await act(async () => { root.unmount() })
   container.remove()
 })
